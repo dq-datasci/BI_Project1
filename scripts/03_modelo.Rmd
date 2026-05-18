@@ -1,0 +1,445 @@
+---
+title: "03 - Análisis Exploratorio de Datos (EDA)"
+author: "BI Project 1"
+date: "`r Sys.Date()`"
+output: github_document
+---
+
+## Objetivo
+
+Realizar un análisis exploratorio de datos (EDA) sobre el dataset unificado `datos_unificado.csv` para comprender la estructura, distribuciones, relaciones y patrones subyacentes en los datos de la empresa.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+
+# Fijar el directorio raíz del proyecto para que las rutas relativas funcionen
+knitr::opts_knit$set(root.dir = normalizePath(".."))
+```
+
+## Cargar librerías
+
+```{r load-libraries}
+```
+
+## Leer datos
+
+```{r read-data}
+datos <- read.csv("data/processed/datos_unificado.csv", stringsAsFactors = FALSE)
+
+cat("Dimensiones del dataset:", nrow(datos), "filas x", ncol(datos), "columnas\n")
+cat("Columnas:", paste(colnames(datos), collapse = ", "), "\n")
+```
+
+## 1. Vista General del Dataset
+
+```{r overview}
+cat("=== Primeras 6 filas ===\n")
+head(datos)
+
+cat("\n=== Últimas 6 filas ===\n")
+tail(datos)
+
+cat("\n=== Estructura del dataset ===\n")
+str(datos)
+
+cat("\n=== Resumen estadístico ===\n")
+summary(datos)
+```
+
+## 2. Calidad de Datos
+
+### 2.1 Valores faltantes
+
+```{r missing-values}
+cat("Valores faltantes por columna:\n")
+na_count <- sapply(datos, function(x) sum(is.na(x)))
+print(na_count)
+
+total_na <- sum(na_count)
+cat("\nTotal de valores faltantes:", total_na, "\n")
+```
+
+### 2.2 Tipos de datos y conversiones necesarias
+
+```{r data-types}
+cat("Tipos de datos actuales:\n")
+print(sapply(datos, class))
+
+# El Periodo está en formato "Q1 2025" - se puede extraer trimestre y año
+# Las columnas numéricas deben ser numéricas
+cat("\nVerificando tipo de Ingresos:", class(datos$Ingresos), "\n")
+cat("Verificando tipo de Gastos:", class(datos$Gastos), "\n")
+```
+
+## 3. Análisis Univariado
+
+### 3.1 Variables categóricas
+
+#### Tipo de Producto
+
+```{r cat-tipo-producto}
+cat("=== Distribución de Tipo_Producto ===\n")
+tipo_table <- table(datos$Tipo_Producto)
+print(tipo_table)
+
+cat("\nProporciones:\n")
+print(prop.table(tipo_table) * 100)
+
+cat("\nTotal de tipos de producto:", length(tipo_table), "\n")
+```
+
+#### Periodo
+
+```{r cat-periodo}
+cat("=== Distribución de Periodo ===\n")
+periodo_table <- table(datos$Periodo)
+print(periodo_table)
+
+cat("\nProporciones:\n")
+print(prop.table(periodo_table) * 100)
+
+cat("\nTotal de periodos:", length(periodo_table), "\n")
+```
+
+#### Región
+
+```{r cat-region}
+cat("=== Distribución de Región ===\n")
+region_table <- table(datos$Region)
+print(region_table[order(region_table, decreasing = TRUE)])
+
+cat("\nTop 10 regiones con más registros:\n")
+sorted_region <- sort(region_table, decreasing = TRUE)
+print(head(sorted_region, 10))
+
+cat("\nTotal de regiones:", length(region_table), "\n")
+```
+
+#### Categoría de Producto
+
+```{r cat-categoria}
+cat("=== Distribución de Categoria.Producto ===\n")
+categoria_table <- table(datos$Categoria.Producto)
+print(categoria_table)
+
+cat("\nProporciones:\n")
+print(prop.table(categoria_table) * 100)
+```
+
+### 3.2 Variables numéricas
+
+#### Ingresos
+
+```{r num-ingresos}
+cat("=== Estadísticas de Ingresos ===\n")
+cat("Mínimo:", min(datos$Ingresos), "\n")
+cat("Máximo:", max(datos$Ingresos), "\n")
+cat("Media:", mean(datos$Ingresos), "\n")
+cat("Mediana:", median(datos$Ingresos), "\n")
+cat("Desviación estándar:", sd(datos$Ingresos), "\n")
+cat("Rango intercuartílico (IQR):", IQR(datos$Ingresos), "\n")
+
+cat("\nCuartiles:\n")
+print(quantile(datos$Ingresos, probs = c(0, 0.25, 0.5, 0.75, 1)))
+
+cat("\nAsimetría (skewness):\n")
+# Coeficiente de asimetría de Pearson
+skewness <- 3 * (mean(datos$Ingresos) - median(datos$Ingresos)) / sd(datos$Ingresos)
+cat("Coeficiente de asimetría:", skewness, "\n")
+if (abs(skewness) < 0.5) {
+  cat("→ Distribución aproximadamente simétrica\n")
+} else if (skewness > 0) {
+  cat("→ Distribución con asimetría positiva (sesgada a la derecha)\n")
+} else {
+  cat("→ Distribución con asimetría negativa (sesgada a la izquierda)\n")
+}
+```
+
+#### Gastos
+
+```{r num-gastos}
+cat("=== Estadísticas de Gastos ===\n")
+cat("Mínimo:", min(datos$Gastos), "\n")
+cat("Máximo:", max(datos$Gastos), "\n")
+cat("Media:", mean(datos$Gastos), "\n")
+cat("Mediana:", median(datos$Gastos), "\n")
+cat("Desviación estándar:", sd(datos$Gastos), "\n")
+cat("Rango intercuartílico (IQR):", IQR(datos$Gastos), "\n")
+
+cat("\nCuartiles:\n")
+print(quantile(datos$Gastos, probs = c(0, 0.25, 0.5, 0.75, 1)))
+
+cat("\nAsimetría (skewness):\n")
+skewness_gastos <- 3 * (mean(datos$Gastos) - median(datos$Gastos)) / sd(datos$Gastos)
+cat("Coeficiente de asimetría:", skewness_gastos, "\n")
+if (abs(skewness_gastos) < 0.5) {
+  cat("→ Distribución aproximadamente simétrica\n")
+} else if (skewness_gastos > 0) {
+  cat("→ Distribución con asimetría positiva (sesgada a la derecha)\n")
+} else {
+  cat("→ Distribución con asimetría negativa (sesgada a la izquierda)\n")
+}
+```
+
+### 3.3 Valores atípicos (outliers) mediante IQR
+
+```{r outliers}
+cat("=== Detección de outliers en Ingresos ===\n")
+Q1_ing <- quantile(datos$Ingresos, 0.25)
+Q3_ing <- quantile(datos$Ingresos, 0.75)
+IQR_ing <- Q3_ing - Q1_ing
+lim_inf_ing <- Q1_ing - 1.5 * IQR_ing
+lim_sup_ing <- Q3_ing + 1.5 * IQR_ing
+
+outliers_ing <- datos$Ingresos[datos$Ingresos < lim_inf_ing | datos$Ingresos > lim_sup_ing]
+cat("Límite inferior:", lim_inf_ing, "\n")
+cat("Límite superior:", lim_sup_ing, "\n")
+cat("Cantidad de outliers en Ingresos:", length(outliers_ing), "\n")
+cat("Porcentaje de outliers:", round(length(outliers_ing) / nrow(datos) * 100, 2), "%\n")
+
+cat("\n=== Detección de outliers en Gastos ===\n")
+Q1_gas <- quantile(datos$Gastos, 0.25)
+Q3_gas <- quantile(datos$Gastos, 0.75)
+IQR_gas <- Q3_gas - Q1_gas
+lim_inf_gas <- Q1_gas - 1.5 * IQR_gas
+lim_sup_gas <- Q3_gas + 1.5 * IQR_gas
+
+outliers_gas <- datos$Gastos[datos$Gastos < lim_inf_gas | datos$Gastos > lim_sup_gas]
+cat("Límite inferior:", lim_inf_gas, "\n")
+cat("Límite superior:", lim_sup_gas, "\n")
+cat("Cantidad de outliers en Gastos:", length(outliers_gas), "\n")
+cat("Porcentaje de outliers:", round(length(outliers_gas) / nrow(datos) * 100, 2), "%\n")
+```
+
+## 4. Análisis Bivariado
+
+### 4.1 Relación entre Ingresos y Gastos
+
+```{r biv-ingresos-gastos}
+cat("=== Correlación entre Ingresos y Gastos ===\n")
+cor_ing_gas <- cor(datos$Ingresos, datos$Gastos)
+cat("Coeficiente de correlación de Pearson:", cor_ing_gas, "\n")
+
+if (abs(cor_ing_gas) > 0.8) {
+  cat("→ Correlación muy fuerte\n")
+} else if (abs(cor_ing_gas) > 0.6) {
+  cat("→ Correlación fuerte\n")
+} else if (abs(cor_ing_gas) > 0.4) {
+  cat("→ Correlación moderada\n")
+} else if (abs(cor_ing_gas) > 0.2) {
+  cat("→ Correlación débil\n")
+} else {
+  cat("→ Correlación muy débil o inexistente\n")
+}
+
+cat("\nMargen bruto promedio (Ingresos - Gastos):", mean(datos$Ingresos - datos$Gastos), "\n")
+cat("Rentabilidad promedio (Gastos/Ingresos):", mean(datos$Gastos / datos$Ingresos) * 100, "%\n")
+```
+
+### 4.2 Ingresos por Tipo de Producto
+
+```{r biv-ingresos-tipo}
+cat("=== Ingresos por Tipo de Producto ===\n")
+ingresos_tipo <- aggregate(Ingresos ~ Tipo_Producto, data = datos, FUN = mean)
+colnames(ingresos_tipo)[2] <- "Ingreso_Promedio"
+ingresos_tipo <- ingresos_tipo[order(ingresos_tipo$Ingreso_Promedio, decreasing = TRUE), ]
+print(ingresos_tipo)
+
+cat("\n=== Ingresos totales por Tipo de Producto ===\n")
+ingresos_tipo_total <- aggregate(Ingresos ~ Tipo_Producto, data = datos, FUN = sum)
+colnames(ingresos_tipo_total)[2] <- "Ingreso_Total"
+ingresos_tipo_total <- ingresos_tipo_total[order(ingresos_tipo_total$Ingreso_Total, decreasing = TRUE), ]
+print(ingresos_tipo_total)
+
+cat("\n=== Cantidad de registros por Tipo de Producto ===\n")
+registros_tipo <- aggregate(Ingresos ~ Tipo_Producto, data = datos, FUN = length)
+colnames(registros_tipo)[2] <- "Cantidad"
+registros_tipo <- registros_tipo[order(registros_tipo$Cantidad, decreasing = TRUE), ]
+print(registros_tipo)
+```
+
+### 4.3 Gastos por Tipo de Producto
+
+```{r biv-gastos-tipo}
+cat("=== Gastos promedio por Tipo de Producto ===\n")
+gastos_tipo <- aggregate(Gastos ~ Tipo_Producto, data = datos, FUN = mean)
+colnames(gastos_tipo)[2] <- "Gasto_Promedio"
+gastos_tipo <- gastos_tipo[order(gastos_tipo$Gasto_Promedio, decreasing = TRUE), ]
+print(gastos_tipo)
+
+cat("\n=== Gastos totales por Tipo de Producto ===\n")
+gastos_tipo_total <- aggregate(Gastos ~ Tipo_Producto, data = datos, FUN = sum)
+colnames(gastos_tipo_total)[2] <- "Gasto_Total"
+gastos_tipo_total <- gastos_tipo_total[order(gastos_tipo_total$Gasto_Total, decreasing = TRUE), ]
+print(gastos_tipo_total)
+```
+
+### 4.4 Rentabilidad por Tipo de Producto
+
+```{r biv-rentabilidad-tipo}
+cat("=== Rentabilidad por Tipo de Producto (Margen Bruto Promedio) ===\n")
+rentabilidad <- aggregate(cbind(Ingresos, Gastos) ~ Tipo_Producto, data = datos, FUN = mean)
+rentabilidad$Margen_Promedio <- rentabilidad$Ingresos - rentabilidad$Gastos
+rentabilidad$Ratio_Rentabilidad <- (rentabilidad$Margen_Promedio / rentabilidad$Ingresos) * 100
+rentabilidad <- rentabilidad[order(rentabilidad$Margen_Promedio, decreasing = TRUE), ]
+print(rentabilidad)
+```
+
+### 4.5 Ingresos por Periodo (tendencia temporal)
+
+```{r biv-ingresos-periodo}
+cat("=== Ingresos totales por Periodo ===\n")
+ingresos_periodo <- aggregate(Ingresos ~ Periodo, data = datos, FUN = sum)
+colnames(ingresos_periodo)[2] <- "Ingreso_Total"
+
+# Orden cronológico (Q1 a Q4 dentro de cada año)
+period_order <- c("Q1 2025", "Q2 2025", "Q3 2025", "Q4 2025",
+                  "Q1 2026", "Q2 2026", "Q3 2026", "Q4 2026",
+                  "Q1 2027", "Q2 2027", "Q3 2027", "Q4 2027")
+ingresos_periodo$Periodo <- factor(ingresos_periodo$Periodo, levels = period_order, ordered = TRUE)
+ingresos_periodo <- ingresos_periodo[order(ingresos_periodo$Periodo), ]
+print(ingresos_periodo)
+
+cat("\n=== Ingresos totales por Año ===\n")
+datos$Anio <- sub(".*(\\d{4})", "\\1", datos$Periodo)
+ingresos_anio <- aggregate(Ingresos ~ Anio, data = datos, FUN = sum)
+colnames(ingresos_anio)[2] <- "Ingreso_Total"
+print(ingresos_anio)
+
+cat("\n=== Ingresos totales por Trimestre (todos los años combinados) ===\n")
+datos$Trimestre <- sub("(Q[1-4]).*", "\\1", datos$Periodo)
+ingresos_trimestre <- aggregate(Ingresos ~ Trimestre, data = datos, FUN = sum)
+colnames(ingresos_trimestre)[2] <- "Ingreso_Total"
+print(ingresos_trimestre)
+```
+
+### 4.6 Región con mayores ingresos
+
+```{r biv-ingresos-region}
+cat("=== Top 10 regiones con mayores ingresos totales ===\n")
+ingresos_region <- aggregate(Ingresos ~ Region, data = datos, FUN = sum)
+colnames(ingresos_region)[2] <- "Ingreso_Total"
+ingresos_region <- ingresos_region[order(ingresos_region$Ingreso_Total, decreasing = TRUE), ]
+print(head(ingresos_region, 10))
+
+cat("\n=== Top 10 regiones con mayor ingreso promedio ===\n")
+ingresos_region_prom <- aggregate(Ingresos ~ Region, data = datos, FUN = mean)
+colnames(ingresos_region_prom)[2] <- "Ingreso_Promedio"
+ingresos_region_prom <- ingresos_region_prom[order(ingresos_region_prom$Ingreso_Promedio, decreasing = TRUE), ]
+print(head(ingresos_region_prom, 10))
+```
+
+### 4.7 Ingresos por Categoría de Producto
+
+```{r biv-ingresos-categoria}
+cat("=== Ingresos por Categoria.Producto ===\n")
+ingresos_categoria <- aggregate(Ingresos ~ Categoria.Producto, data = datos, FUN = mean)
+colnames(ingresos_categoria)[2] <- "Ingreso_Promedio"
+print(ingresos_categoria)
+
+cat("\n=== Gastos por Categoria.Producto ===\n")
+gastos_categoria <- aggregate(Gastos ~ Categoria.Producto, data = datos, FUN = mean)
+colnames(gastos_categoria)[2] <- "Gasto_Promedio"
+print(gastos_categoria)
+
+cat("\n=== Cantidad de registros por Categoria.Producto ===\n")
+registros_categoria <- aggregate(Ingresos ~ Categoria.Producto, data = datos, FUN = length)
+colnames(registros_categoria)[2] <- "Cantidad"
+print(registros_categoria)
+```
+
+## 5. Análisis de Segmentación
+
+### 5.1 Ingresos por Tipo de Producto y Categoría
+
+```{r seg-tipo-categoria}
+cat("=== Ingreso promedio por Tipo_Producto y Categoria.Producto ===\n")
+seg_1 <- aggregate(Ingresos ~ Tipo_Producto + Categoria.Producto, data = datos, FUN = mean)
+colnames(seg_1)[3] <- "Ingreso_Promedio"
+seg_1 <- seg_1[order(seg_1$Ingreso_Promedio, decreasing = TRUE), ]
+print(seg_1)
+```
+
+### 5.2 Ingresos por Tipo de Producto y Periodo (top por tipo)
+
+```{r seg-tipo-periodo}
+cat("=== Ingreso total por Tipo_Producto y Periodo ===\n")
+seg_2 <- aggregate(Ingresos ~ Tipo_Producto + Periodo, data = datos, FUN = sum)
+seg_2$Periodo <- factor(seg_2$Periodo, levels = period_order, ordered = TRUE)
+seg_2 <- seg_2[order(seg_2$Periodo, seg_2$Tipo_Producto), ]
+print(head(seg_2, 30))
+cat("...\n")
+
+# Mejor periodo para cada tipo de producto
+cat("\n=== Mejor periodo (mayor ingreso) por Tipo_Producto ===\n")
+for (tipo in unique(datos$Tipo_Producto)) {
+  sub <- subset(seg_2, Tipo_Producto == tipo)
+  mejor <- sub[which.max(sub$Ingresos), ]
+  cat(tipo, "→", as.character(mejor$Periodo), "con", round(mejor$Ingresos, 2), "\n")
+}
+```
+
+### 5.3 Top regiones por Tipo de Producto
+
+```{r seg-tipo-region}
+cat("=== Top 3 regiones por Tipo_Producto (por ingreso total) ===\n")
+for (tipo in unique(datos$Tipo_Producto)) {
+  sub <- subset(datos, Tipo_Producto == tipo)
+  region_agg <- aggregate(Ingresos ~ Region, data = sub, FUN = sum)
+  region_agg <- region_agg[order(region_agg$Ingresos, decreasing = TRUE), ]
+  top3 <- head(region_agg, 3)
+  cat("\n---", tipo, "---\n")
+  for (i in 1:nrow(top3)) {
+    cat(i, ")", top3$Region[i], ":", round(top3$Ingresos[i], 2), "\n")
+  }
+}
+```
+
+## 6. Tabla Resumen
+
+```{r summary-table}
+cat("=== RESUMEN DEL ANÁLISIS EXPLORATORIO ===\n\n")
+
+cat("DATOS GENERALES\n")
+cat("- Total de registros:", nrow(datos), "\n")
+cat("- Total de columnas:", ncol(datos), "\n")
+cat("- Tipos de producto:", length(unique(datos$Tipo_Producto)), "\n")
+cat("- Periodos:", length(unique(datos$Periodo)), "\n")
+cat("- Regiones:", length(unique(datos$Region)), "\n")
+cat("- Categorías de producto:", length(unique(datos$Categoria.Producto)), "\n")
+cat("- Valores faltantes:", total_na, "\n\n")
+
+cat("ESTADÍSTICAS DE INGRESOS\n")
+cat("- Promedio:", round(mean(datos$Ingresos), 2), "\n")
+cat("- Mediana:", round(median(datos$Ingresos), 2), "\n")
+cat("- Mínimo:", round(min(datos$Ingresos), 2), "\n")
+cat("- Máximo:", round(max(datos$Ingresos), 2), "\n")
+cat("- Desviación estándar:", round(sd(datos$Ingresos), 2), "\n\n")
+
+cat("ESTADÍSTICAS DE GASTOS\n")
+cat("- Promedio:", round(mean(datos$Gastos), 2), "\n")
+cat("- Mediana:", round(median(datos$Gastos), 2), "\n")
+cat("- Mínimo:", round(min(datos$Gastos), 2), "\n")
+cat("- Máximo:", round(max(datos$Gastos), 2), "\n")
+cat("- Desviación estándar:", round(sd(datos$Gastos), 2), "\n\n")
+
+cat("CORRELACIONES\n")
+cat("- Correlación Ingresos vs Gastos:", round(cor_ing_gas, 4), "\n\n")
+
+cat("TOP 5 TIPOS DE PRODUCTO POR INGRESO TOTAL\n")
+top5_tipo <- ingresos_tipo_total[1:5, ]
+for (i in 1:nrow(top5_tipo)) {
+  cat(i, ")", top5_tipo$Tipo_Producto[i], ":", round(top5_tipo$Ingreso_Total[i], 2), "\n")
+}
+cat("\n")
+
+cat("TOP 5 REGIONES POR INGRESO TOTAL\n")
+top5_region <- head(ingresos_region, 5)
+for (i in 1:nrow(top5_region)) {
+  cat(i, ")", top5_region$Region[i], ":", round(top5_region$Ingreso_Total[i], 2), "\n")
+}
+cat("\n")
+
+cat("OUTLIERS\n")
+cat("- Outliers en Ingresos:", length(outliers_ing), "(", round(length(outliers_ing) / nrow(datos) * 100, 2), "%)\n")
+cat("- Outliers en Gastos:", length(outliers_gas), "(", round(length(outliers_gas) / nrow(datos) * 100, 2), "%)\n")

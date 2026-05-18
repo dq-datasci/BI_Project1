@@ -1,0 +1,116 @@
+---
+title: "02 - Limpieza y Transformación"
+author: "BI Project 1"
+date: "`r Sys.Date()`"
+output: github_document
+---
+
+## Objetivo
+
+Limpieza y transformación de los datos extraídos en el script anterior. Esto incluye:
+
+## Objetivos secundarios
+
+Unificar los archivos CSV `datos.csv` y `productos.csv` mediante la función `merge()`, exportar el resultado como un único CSV y verificar la consistencia de la cantidad de registros.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+
+# Fijar el directorio raíz del proyecto para que las rutas relativas funcionen
+knitr::opts_knit$set(root.dir = normalizePath(".."))
+```
+
+## Cargar librerías
+
+```{r load-libraries}
+```
+
+## Leer datos
+
+```{r read-data}
+datos <- read.csv("data/processed/datos.csv", stringsAsFactors = FALSE)
+productos <- read.csv("data/processed/productos.csv", stringsAsFactors = FALSE)
+
+cat("Dimensiones de datos.csv:", nrow(datos), "filas x", ncol(datos), "columnas\n")
+cat("Dimensiones de productos.csv:", nrow(productos), "filas x", ncol(productos), "columnas\n")
+```
+
+## Unir tablas mediante merge
+
+La columna común es `Tipo_Producto` (en `datos`) y `Tipo.Producto` (en `productos`, nombre transformado automáticamente por R al leer CSV con espacios).  
+Se usa un `merge` de tipo `left` para conservar todos los registros de `datos`.
+
+```{r merge-data}
+# Renombrar columna en productos para que coincida exactamente con datos
+colnames(productos)[colnames(productos) == "Tipo.Producto"] <- "Tipo_Producto"
+
+datos_unificado <- merge(
+  x = datos,
+  y = productos,
+  by = "Tipo_Producto",
+  all.x = TRUE
+)
+
+cat("Dimensiones del dataset unificado:", nrow(datos_unificado), "filas x", ncol(datos_unificado), "columnas\n")
+cat("Columnas:", paste(colnames(datos_unificado), collapse = ", "), "\n")
+```
+
+## Verificación de consistencia
+
+### 1. Cantidad de registros
+
+```{r check-rows}
+cat("Registros en datos.csv:", nrow(datos), "\n")
+cat("Registros en productos.csv:", nrow(productos), "\n")
+cat("Registros en datos_unificado:", nrow(datos_unificado), "\n")
+
+if (nrow(datos_unificado) == nrow(datos)) {
+  cat("✓ CONSISTENCIA: El merge preservó todos los", nrow(datos), "registros de datos.csv\n")
+} else {
+  cat("✗ INCONSISTENCIA: Se esperaban", nrow(datos), "registros pero se obtuvieron", nrow(datos_unificado), "\n")
+}
+```
+
+### 2. Verificar que no haya valores NA en la columna `Categoria.Producto`
+
+```{r check-na}
+na_count <- sum(is.na(datos_unificado$Categoria.Producto))
+if (na_count == 0) {
+  cat("✓ Todos los", nrow(datos_unificado), "registros tienen una categoría de producto asignada\n")
+} else {
+  cat("✗ Se encontraron", na_count, "registros sin categoría de producto\n")
+}
+```
+
+### 3. Distribución de categorías
+
+```{r check-categories}
+cat("Distribución por Categoria.Producto:\n")
+print(table(datos_unificado$Categoria.Producto))
+```
+
+### 4. Vista previa del dataset unificado
+
+```{r preview}
+cat("Primeras 6 filas del dataset unificado:\n")
+head(datos_unificado)
+
+cat("\nÚltimas 6 filas del dataset unificado:\n")
+tail(datos_unificado)
+```
+
+### 5. Estructura del dataset
+
+```{r str}
+str(datos_unificado)
+```
+
+## Exportar resultado
+
+```{r export}
+write.csv(datos_unificado, file = "data/processed/datos_unificado.csv", row.names = FALSE)
+
+cat("Archivo exportado exitosamente:\n")
+cat("- data/processed/datos_unificado.csv\n")
+```
+

@@ -1,0 +1,71 @@
+---
+title: "01 - Extracción de datos"
+author: "BI Project 1"
+date: "`r Sys.Date()`"
+output: github_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+
+# Fijar el directorio raíz del proyecto para que las rutas relativas funcionen
+knitr::opts_knit$set(root.dir = normalizePath(".."))
+```
+
+## Objetivo
+
+Extraer los datos del archivo Excel `data/raw/Appol+Datos.xlsx` y exportarlos como archivos CSV en `data/processed/`.
+
+## Cargar librerías
+
+```{r load-libraries}
+library(readxl)
+```
+
+## Leer hoja "Tabla Datos"
+
+La hoja contiene un encabezado en la primera fila ("Appol Datos") seguido de filas vacías. Los nombres de columna reales están en la fila 4.
+
+```{r read-datos}
+datos <- read_excel(
+  path = "data/raw/Appol+Datos.xlsx",
+  sheet = "Tabla Datos",
+  skip = 4,
+  col_names = c("Periodo", "Tipo_Producto", "Region", "Ingresos", "Gastos")
+)
+
+cat("Dimensiones de Tabla Datos:", nrow(datos), "filas x", ncol(datos), "columnas\n")
+head(datos)
+```
+
+## Leer hoja "Tabla Productos"
+
+```{r read-productos}
+productos <- read_excel(
+  path = "data/raw/Appol+Datos.xlsx",
+  sheet = "Tabla Productos"
+)
+
+cat("Dimensiones de Tabla Productos:", nrow(productos), "filas x", ncol(productos), "columnas\n")
+productos
+```
+
+
+## Breve descripción de los datos
+
+```{r describe-data}
+str(datos)
+str(productos)
+```
+
+
+## Exportar a CSV
+
+```{r export-csv}
+write.csv(datos, file = "data/processed/datos.csv", row.names = FALSE)
+write.csv(productos, file = "data/processed/productos.csv", row.names = FALSE)
+
+cat("Archivos exportados exitosamente:\n")
+cat("- data/processed/datos.csv\n")
+cat("- data/processed/productos.csv\n")
+```
