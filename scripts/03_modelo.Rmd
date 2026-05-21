@@ -443,3 +443,4 @@ cat("\n")
 cat("OUTLIERS\n")
 cat("- Outliers en Ingresos:", length(outliers_ing), "(", round(length(outliers_ing) / nrow(datos) * 100, 2), "%)\n")
 cat("- Outliers en Gastos:", length(outliers_gas), "(", round(length(outliers_gas) / nrow(datos) * 100, 2), "%)\n")
+```
