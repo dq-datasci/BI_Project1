@@ -1,7 +1,7 @@
 03 - Análisis Exploratorio de Datos (EDA)
 ================
 BI Project 1
-2026-05-17
+2026-05-26
 
 ## Objetivo
 
@@ -20,13 +20,13 @@ datos <- read.csv("data/processed/datos_unificado.csv", stringsAsFactors = FALSE
 cat("Dimensiones del dataset:", nrow(datos), "filas x", ncol(datos), "columnas\n")
 ```
 
-    ## Dimensiones del dataset: 4704 filas x 6 columnas
+    ## Dimensiones del dataset: 4704 filas x 11 columnas
 
 ``` r
 cat("Columnas:", paste(colnames(datos), collapse = ", "), "\n")
 ```
 
-    ## Columnas: Tipo_Producto, Periodo, Region, Ingresos, Gastos, Categoria.Producto
+    ## Columnas: Tipo_Producto, Periodo, Region, Ingresos, Gastos, Categoria.Producto, Trimestre, Anio, Codigo_Pais, Continente, Pais
 
 ## 1. Vista General del Dataset
 
@@ -47,13 +47,13 @@ head(datos)
     ## 4    Accesorios Q4 2027     CHN - Asia/China 1806111.46 1600101.874
     ## 5    Accesorios Q3 2027 FRA - Europa/Francia  167555.28  164703.274
     ## 6    Accesorios Q2 2027   KEN - África/Kenia   94899.46   88929.975
-    ##   Categoria.Producto
-    ## 1       Dispositivos
-    ## 2       Dispositivos
-    ## 3       Dispositivos
-    ## 4       Dispositivos
-    ## 5       Dispositivos
-    ## 6       Dispositivos
+    ##   Categoria.Producto Trimestre Anio Codigo_Pais Continente      Pais
+    ## 1       Dispositivos        Q1 2025         AGO     África    Angola
+    ## 2       Dispositivos        Q4 2027         IDN       Asia Indonesia
+    ## 3       Dispositivos        Q3 2027         NOR     Europa   Noruega
+    ## 4       Dispositivos        Q4 2027         CHN       Asia     China
+    ## 5       Dispositivos        Q3 2027         FRA     Europa   Francia
+    ## 6       Dispositivos        Q2 2027         KEN     África     Kenia
 
 ``` r
 cat("\n=== Últimas 6 filas ===\n")
@@ -73,13 +73,20 @@ tail(datos)
     ## 4702            TV Q2 2025         ECU - América/Ecuador  27384.945 16097.585
     ## 4703            TV Q1 2025               IRN - Asia/Irán 119768.863 65328.471
     ## 4704            TV Q4 2027   NZL - Oceanía/Nueva Zelanda   6571.492  4343.310
-    ##      Categoria.Producto
-    ## 4699            Digital
-    ## 4700            Digital
-    ## 4701            Digital
-    ## 4702            Digital
-    ## 4703            Digital
-    ## 4704            Digital
+    ##      Categoria.Producto Trimestre Anio Codigo_Pais Continente
+    ## 4699            Digital        Q3 2025         GBR     Europa
+    ## 4700            Digital        Q2 2025         KOR       Asia
+    ## 4701            Digital        Q1 2025         SWE     Europa
+    ## 4702            Digital        Q2 2025         ECU    América
+    ## 4703            Digital        Q1 2025         IRN       Asia
+    ## 4704            Digital        Q4 2027         NZL    Oceanía
+    ##                    Pais
+    ## 4699        Reino Unido
+    ## 4700 República de Corea
+    ## 4701             Suecia
+    ## 4702            Ecuador
+    ## 4703               Irán
+    ## 4704      Nueva Zelanda
 
 ``` r
 cat("\n=== Estructura del dataset ===\n")
@@ -92,13 +99,18 @@ cat("\n=== Estructura del dataset ===\n")
 str(datos)
 ```
 
-    ## 'data.frame':    4704 obs. of  6 variables:
+    ## 'data.frame':    4704 obs. of  11 variables:
     ##  $ Tipo_Producto     : chr  "Accesorios" "Accesorios" "Accesorios" "Accesorios" ...
     ##  $ Periodo           : chr  "Q1 2025" "Q4 2027" "Q3 2027" "Q4 2027" ...
     ##  $ Region            : chr  "AGO - África/Angola" "IDN - Asia/Indonesia" "NOR - Europa/Noruega" "CHN - Asia/China" ...
     ##  $ Ingresos          : num  66320 538382 10368 1806111 167555 ...
     ##  $ Gastos            : num  56708 469312 9175 1600102 164703 ...
     ##  $ Categoria.Producto: chr  "Dispositivos" "Dispositivos" "Dispositivos" "Dispositivos" ...
+    ##  $ Trimestre         : chr  "Q1" "Q4" "Q3" "Q4" ...
+    ##  $ Anio              : int  2025 2027 2027 2027 2027 2027 2027 2025 2027 2027 ...
+    ##  $ Codigo_Pais       : chr  "AGO" "IDN" "NOR" "CHN" ...
+    ##  $ Continente        : chr  "África" "Asia" "Europa" "Asia" ...
+    ##  $ Pais              : chr  "Angola" "Indonesia" "Noruega" "China" ...
 
 ``` r
 cat("\n=== Resumen estadístico ===\n")
@@ -118,13 +130,20 @@ summary(datos)
     ##                                                           Mean   :  715016  
     ##                                                           3rd Qu.:  438862  
     ##                                                           Max.   :31087544  
-    ##      Gastos         Categoria.Producto
-    ##  Min.   :    3766   Length:4704       
-    ##  1st Qu.:   42041   Class :character  
-    ##  Median :  111326   Mode  :character  
-    ##  Mean   :  572348                     
-    ##  3rd Qu.:  346960                     
-    ##  Max.   :25015926
+    ##      Gastos         Categoria.Producto  Trimestre              Anio     
+    ##  Min.   :    3766   Length:4704        Length:4704        Min.   :2025  
+    ##  1st Qu.:   42041   Class :character   Class :character   1st Qu.:2025  
+    ##  Median :  111326   Mode  :character   Mode  :character   Median :2026  
+    ##  Mean   :  572348                                         Mean   :2026  
+    ##  3rd Qu.:  346960                                         3rd Qu.:2027  
+    ##  Max.   :25015926                                         Max.   :2027  
+    ##  Codigo_Pais         Continente            Pais          
+    ##  Length:4704        Length:4704        Length:4704       
+    ##  Class :character   Class :character   Class :character  
+    ##  Mode  :character   Mode  :character   Mode  :character  
+    ##                                                          
+    ##                                                          
+    ## 
 
 ## 2. Calidad de Datos
 
@@ -143,8 +162,10 @@ print(na_count)
 
     ##      Tipo_Producto            Periodo             Region           Ingresos 
     ##                  0                  0                  0                  0 
-    ##             Gastos Categoria.Producto 
-    ##                  0                  0
+    ##             Gastos Categoria.Producto          Trimestre               Anio 
+    ##                  0                  0                  0                  0 
+    ##        Codigo_Pais         Continente               Pais 
+    ##                  0                  0                  0
 
 ``` r
 total_na <- sum(na_count)
@@ -168,8 +189,10 @@ print(sapply(datos, class))
 
     ##      Tipo_Producto            Periodo             Region           Ingresos 
     ##        "character"        "character"        "character"          "numeric" 
-    ##             Gastos Categoria.Producto 
-    ##          "numeric"        "character"
+    ##             Gastos Categoria.Producto          Trimestre               Anio 
+    ##          "numeric"        "character"        "character"          "integer" 
+    ##        Codigo_Pais         Continente               Pais 
+    ##        "character"        "character"        "character"
 
 ``` r
 # El Periodo está en formato "Q1 2025" - se puede extraer trimestre y año
@@ -1207,7 +1230,7 @@ cat("- Total de registros:", nrow(datos), "\n")
 cat("- Total de columnas:", ncol(datos), "\n")
 ```
 
-    ## - Total de columnas: 8
+    ## - Total de columnas: 11
 
 ``` r
 cat("- Tipos de producto:", length(unique(datos$Tipo_Producto)), "\n")

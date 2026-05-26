@@ -603,7 +603,7 @@ padding-top: 0px;
 
 <h1 id="id_03---análisis-exploratorio-de-datos-eda">03 - Análisis
 Exploratorio de Datos (EDA)</h1>
-<p>BI Project 1 2026-05-17</p>
+<p>BI Project 1 2026-05-26</p>
 <h2 id="objetivo">Objetivo</h2>
 <p>Realizar un análisis exploratorio de datos (EDA) sobre el dataset
 unificado <code>datos_unificado.csv</code> para comprender la
@@ -614,9 +614,9 @@ datos de la empresa.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>datos <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;data/processed/datos_unificado.csv&quot;</span>, <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Dimensiones del dataset:&quot;</span>, <span class="fu">nrow</span>(datos), <span class="st">&quot;filas x&quot;</span>, <span class="fu">ncol</span>(datos), <span class="st">&quot;columnas</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
-<pre><code>## Dimensiones del dataset: 4704 filas x 6 columnas</code></pre>
+<pre><code>## Dimensiones del dataset: 4704 filas x 11 columnas</code></pre>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Columnas:&quot;</span>, <span class="fu">paste</span>(<span class="fu">colnames</span>(datos), <span class="at">collapse =</span> <span class="st">&quot;, &quot;</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
-<pre><code>## Columnas: Tipo_Producto, Periodo, Region, Ingresos, Gastos, Categoria.Producto</code></pre>
+<pre><code>## Columnas: Tipo_Producto, Periodo, Region, Ingresos, Gastos, Categoria.Producto, Trimestre, Anio, Codigo_Pais, Continente, Pais</code></pre>
 <h2 id="id_1-vista-general-del-dataset">1. Vista General del
 Dataset</h2>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;=== Primeras 6 filas ===</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
@@ -629,13 +629,13 @@ Dataset</h2>
 ## 4    Accesorios Q4 2027     CHN - Asia/China 1806111.46 1600101.874
 ## 5    Accesorios Q3 2027 FRA - Europa/Francia  167555.28  164703.274
 ## 6    Accesorios Q2 2027   KEN - África/Kenia   94899.46   88929.975
-##   Categoria.Producto
-## 1       Dispositivos
-## 2       Dispositivos
-## 3       Dispositivos
-## 4       Dispositivos
-## 5       Dispositivos
-## 6       Dispositivos</code></pre>
+##   Categoria.Producto Trimestre Anio Codigo_Pais Continente      Pais
+## 1       Dispositivos        Q1 2025         AGO     África    Angola
+## 2       Dispositivos        Q4 2027         IDN       Asia Indonesia
+## 3       Dispositivos        Q3 2027         NOR     Europa   Noruega
+## 4       Dispositivos        Q4 2027         CHN       Asia     China
+## 5       Dispositivos        Q3 2027         FRA     Europa   Francia
+## 6       Dispositivos        Q2 2027         KEN     África     Kenia</code></pre>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">=== Últimas 6 filas ===</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <pre><code>## 
 ## === Últimas 6 filas ===</code></pre>
@@ -647,24 +647,36 @@ Dataset</h2>
 ## 4702            TV Q2 2025         ECU - América/Ecuador  27384.945 16097.585
 ## 4703            TV Q1 2025               IRN - Asia/Irán 119768.863 65328.471
 ## 4704            TV Q4 2027   NZL - Oceanía/Nueva Zelanda   6571.492  4343.310
-##      Categoria.Producto
-## 4699            Digital
-## 4700            Digital
-## 4701            Digital
-## 4702            Digital
-## 4703            Digital
-## 4704            Digital</code></pre>
+##      Categoria.Producto Trimestre Anio Codigo_Pais Continente
+## 4699            Digital        Q3 2025         GBR     Europa
+## 4700            Digital        Q2 2025         KOR       Asia
+## 4701            Digital        Q1 2025         SWE     Europa
+## 4702            Digital        Q2 2025         ECU    América
+## 4703            Digital        Q1 2025         IRN       Asia
+## 4704            Digital        Q4 2027         NZL    Oceanía
+##                    Pais
+## 4699        Reino Unido
+## 4700 República de Corea
+## 4701             Suecia
+## 4702            Ecuador
+## 4703               Irán
+## 4704      Nueva Zelanda</code></pre>
 <div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">=== Estructura del dataset ===</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <pre><code>## 
 ## === Estructura del dataset ===</code></pre>
 <div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">str</span>(datos)</span></code></pre></div>
-<pre><code>## &#39;data.frame&#39;:    4704 obs. of  6 variables:
+<pre><code>## &#39;data.frame&#39;:    4704 obs. of  11 variables:
 ##  $ Tipo_Producto     : chr  &quot;Accesorios&quot; &quot;Accesorios&quot; &quot;Accesorios&quot; &quot;Accesorios&quot; ...
 ##  $ Periodo           : chr  &quot;Q1 2025&quot; &quot;Q4 2027&quot; &quot;Q3 2027&quot; &quot;Q4 2027&quot; ...
 ##  $ Region            : chr  &quot;AGO - África/Angola&quot; &quot;IDN - Asia/Indonesia&quot; &quot;NOR - Europa/Noruega&quot; &quot;CHN - Asia/China&quot; ...
 ##  $ Ingresos          : num  66320 538382 10368 1806111 167555 ...
 ##  $ Gastos            : num  56708 469312 9175 1600102 164703 ...
-##  $ Categoria.Producto: chr  &quot;Dispositivos&quot; &quot;Dispositivos&quot; &quot;Dispositivos&quot; &quot;Dispositivos&quot; ...</code></pre>
+##  $ Categoria.Producto: chr  &quot;Dispositivos&quot; &quot;Dispositivos&quot; &quot;Dispositivos&quot; &quot;Dispositivos&quot; ...
+##  $ Trimestre         : chr  &quot;Q1&quot; &quot;Q4&quot; &quot;Q3&quot; &quot;Q4&quot; ...
+##  $ Anio              : int  2025 2027 2027 2027 2027 2027 2027 2025 2027 2027 ...
+##  $ Codigo_Pais       : chr  &quot;AGO&quot; &quot;IDN&quot; &quot;NOR&quot; &quot;CHN&quot; ...
+##  $ Continente        : chr  &quot;África&quot; &quot;Asia&quot; &quot;Europa&quot; &quot;Asia&quot; ...
+##  $ Pais              : chr  &quot;Angola&quot; &quot;Indonesia&quot; &quot;Noruega&quot; &quot;China&quot; ...</code></pre>
 <div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">=== Resumen estadístico ===</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <pre><code>## 
 ## === Resumen estadístico ===</code></pre>
@@ -676,13 +688,20 @@ Dataset</h2>
 ##                                                           Mean   :  715016  
 ##                                                           3rd Qu.:  438862  
 ##                                                           Max.   :31087544  
-##      Gastos         Categoria.Producto
-##  Min.   :    3766   Length:4704       
-##  1st Qu.:   42041   Class :character  
-##  Median :  111326   Mode  :character  
-##  Mean   :  572348                     
-##  3rd Qu.:  346960                     
-##  Max.   :25015926</code></pre>
+##      Gastos         Categoria.Producto  Trimestre              Anio     
+##  Min.   :    3766   Length:4704        Length:4704        Min.   :2025  
+##  1st Qu.:   42041   Class :character   Class :character   1st Qu.:2025  
+##  Median :  111326   Mode  :character   Mode  :character   Median :2026  
+##  Mean   :  572348                                         Mean   :2026  
+##  3rd Qu.:  346960                                         3rd Qu.:2027  
+##  Max.   :25015926                                         Max.   :2027  
+##  Codigo_Pais         Continente            Pais          
+##  Length:4704        Length:4704        Length:4704       
+##  Class :character   Class :character   Class :character  
+##  Mode  :character   Mode  :character   Mode  :character  
+##                                                          
+##                                                          
+## </code></pre>
 <h2 id="id_2-calidad-de-datos">2. Calidad de Datos</h2>
 <h3 id="id_21-valores-faltantes">2.1 Valores faltantes</h3>
 <div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Valores faltantes por columna:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
@@ -691,8 +710,10 @@ Dataset</h2>
 <span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a><span class="fu">print</span>(na_count)</span></code></pre></div>
 <pre><code>##      Tipo_Producto            Periodo             Region           Ingresos 
 ##                  0                  0                  0                  0 
-##             Gastos Categoria.Producto 
-##                  0                  0</code></pre>
+##             Gastos Categoria.Producto          Trimestre               Anio 
+##                  0                  0                  0                  0 
+##        Codigo_Pais         Continente               Pais 
+##                  0                  0                  0</code></pre>
 <div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a>total_na <span class="ot">&lt;-</span> <span class="fu">sum</span>(na_count)</span>
 <span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Total de valores faltantes:&quot;</span>, total_na, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <pre><code>## 
@@ -704,8 +725,10 @@ datos y conversiones necesarias</h3>
 <div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">sapply</span>(datos, class))</span></code></pre></div>
 <pre><code>##      Tipo_Producto            Periodo             Region           Ingresos 
 ##        &quot;character&quot;        &quot;character&quot;        &quot;character&quot;          &quot;numeric&quot; 
-##             Gastos Categoria.Producto 
-##          &quot;numeric&quot;        &quot;character&quot;</code></pre>
+##             Gastos Categoria.Producto          Trimestre               Anio 
+##          &quot;numeric&quot;        &quot;character&quot;        &quot;character&quot;          &quot;integer&quot; 
+##        Codigo_Pais         Continente               Pais 
+##        &quot;character&quot;        &quot;character&quot;        &quot;character&quot;</code></pre>
 <div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" tabindex="-1"></a><span class="co"># El Periodo está en formato &quot;Q1 2025&quot; - se puede extraer trimestre y año</span></span>
 <span id="cb31-2"><a href="#cb31-2" tabindex="-1"></a><span class="co"># Las columnas numéricas deben ser numéricas</span></span>
 <span id="cb31-3"><a href="#cb31-3" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Verificando tipo de Ingresos:&quot;</span>, <span class="fu">class</span>(datos<span class="sc">$</span>Ingresos), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
@@ -1327,7 +1350,7 @@ Tipo de Producto</h3>
 <div class="sourceCode" id="cb229"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb229-1"><a href="#cb229-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;- Total de registros:&quot;</span>, <span class="fu">nrow</span>(datos), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <pre><code>## - Total de registros: 4704</code></pre>
 <div class="sourceCode" id="cb231"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb231-1"><a href="#cb231-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;- Total de columnas:&quot;</span>, <span class="fu">ncol</span>(datos), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
-<pre><code>## - Total de columnas: 8</code></pre>
+<pre><code>## - Total de columnas: 11</code></pre>
 <div class="sourceCode" id="cb233"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb233-1"><a href="#cb233-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;- Tipos de producto:&quot;</span>, <span class="fu">length</span>(<span class="fu">unique</span>(datos<span class="sc">$</span>Tipo_Producto)), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <pre><code>## - Tipos de producto: 7</code></pre>
 <div class="sourceCode" id="cb235"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb235-1"><a href="#cb235-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;- Periodos:&quot;</span>, <span class="fu">length</span>(<span class="fu">unique</span>(datos<span class="sc">$</span>Periodo)), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>

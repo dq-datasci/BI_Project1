@@ -603,7 +603,7 @@ padding-top: 0px;
 
 <h1 id="id_02---limpieza-y-transformación">02 - Limpieza y
 Transformación</h1>
-<p>BI Project 1 2026-05-17</p>
+<p>BI Project 1 2026-05-26</p>
 <h2 id="objetivo">Objetivo</h2>
 <p>Limpieza y transformación de los datos extraídos en el script
 anterior. Esto incluye:</p>
@@ -642,43 +642,65 @@ todos los registros de <code>datos</code>.</p>
 <pre><code>## Dimensiones del dataset unificado: 4704 filas x 6 columnas</code></pre>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Columnas:&quot;</span>, <span class="fu">paste</span>(<span class="fu">colnames</span>(datos_unificado), <span class="at">collapse =</span> <span class="st">&quot;, &quot;</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <pre><code>## Columnas: Tipo_Producto, Periodo, Region, Ingresos, Gastos, Categoria.Producto</code></pre>
+<h2 id="separación-de-columnas-region-y-periodo">Separación de columnas
+Region y Periodo</h2>
+<p>Para facilitar la generación de reportes detallados y agrupaciones
+por zona geográfica o período temporal, separamos: *
+<strong><code>Periodo</code></strong> en <code>Trimestre</code> y
+<code>Anio</code>. * <strong><code>Region</code></strong> en
+<code>Codigo_Pais</code>, <code>Continente</code> y
+<code>Pais</code>.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co"># 1. Separar columna Periodo en Trimestre y Anio</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>datos_unificado<span class="sc">$</span>Trimestre <span class="ot">&lt;-</span> <span class="fu">sub</span>(<span class="st">&quot;(Q[1-4]).*&quot;</span>, <span class="st">&quot;</span><span class="sc">\\</span><span class="st">1&quot;</span>, datos_unificado<span class="sc">$</span>Periodo)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>datos_unificado<span class="sc">$</span>Anio      <span class="ot">&lt;-</span> <span class="fu">sub</span>(<span class="st">&quot;.*([0-9]{4})&quot;</span>, <span class="st">&quot;</span><span class="sc">\\</span><span class="st">1&quot;</span>, datos_unificado<span class="sc">$</span>Periodo)</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co"># 2. Separar columna Region en Codigo_Pais, Continente y Pais</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>datos_unificado<span class="sc">$</span>Codigo_Pais <span class="ot">&lt;-</span> <span class="fu">sub</span>(<span class="st">&quot; - .*&quot;</span>, <span class="st">&quot;&quot;</span>, datos_unificado<span class="sc">$</span>Region)</span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>datos_unificado<span class="sc">$</span>Continente  <span class="ot">&lt;-</span> <span class="fu">sub</span>(<span class="st">&quot;^.* - ([^/]+)/.*$&quot;</span>, <span class="st">&quot;</span><span class="sc">\\</span><span class="st">1&quot;</span>, datos_unificado<span class="sc">$</span>Region)</span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>datos_unificado<span class="sc">$</span>Pais        <span class="ot">&lt;-</span> <span class="fu">sub</span>(<span class="st">&quot;^.*/&quot;</span>, <span class="st">&quot;&quot;</span>, datos_unificado<span class="sc">$</span>Region)</span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Nuevas dimensiones tras transformaciones:&quot;</span>, <span class="fu">nrow</span>(datos_unificado), <span class="st">&quot;filas x&quot;</span>, <span class="fu">ncol</span>(datos_unificado), <span class="st">&quot;columnas</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<pre><code>## Nuevas dimensiones tras transformaciones: 4704 filas x 11 columnas</code></pre>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Columnas actuales:</span><span class="sc">\n</span><span class="st">&quot;</span>, <span class="fu">paste</span>(<span class="fu">colnames</span>(datos_unificado), <span class="at">collapse =</span> <span class="st">&quot;, &quot;</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<pre><code>## Columnas actuales:
+##  Tipo_Producto, Periodo, Region, Ingresos, Gastos, Categoria.Producto, Trimestre, Anio, Codigo_Pais, Continente, Pais</code></pre>
 <h2 id="verificación-de-consistencia">Verificación de consistencia</h2>
 <h3 id="id_1-cantidad-de-registros">1. Cantidad de registros</h3>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Registros en datos.csv:&quot;</span>, <span class="fu">nrow</span>(datos), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Registros en datos.csv:&quot;</span>, <span class="fu">nrow</span>(datos), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <pre><code>## Registros en datos.csv: 4704</code></pre>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Registros en productos.csv:&quot;</span>, <span class="fu">nrow</span>(productos), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Registros en productos.csv:&quot;</span>, <span class="fu">nrow</span>(productos), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <pre><code>## Registros en productos.csv: 7</code></pre>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Registros en datos_unificado:&quot;</span>, <span class="fu">nrow</span>(datos_unificado), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Registros en datos_unificado:&quot;</span>, <span class="fu">nrow</span>(datos_unificado), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <pre><code>## Registros en datos_unificado: 4704</code></pre>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">nrow</span>(datos_unificado) <span class="sc">==</span> <span class="fu">nrow</span>(datos)) {</span>
-<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;✓ CONSISTENCIA: El merge preservó todos los&quot;</span>, <span class="fu">nrow</span>(datos), <span class="st">&quot;registros de datos.csv</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>} <span class="cf">else</span> {</span>
-<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;✗ INCONSISTENCIA: Se esperaban&quot;</span>, <span class="fu">nrow</span>(datos), <span class="st">&quot;registros pero se obtuvieron&quot;</span>, <span class="fu">nrow</span>(datos_unificado), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">nrow</span>(datos_unificado) <span class="sc">==</span> <span class="fu">nrow</span>(datos)) {</span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;✓ CONSISTENCIA: El merge preservó todos los&quot;</span>, <span class="fu">nrow</span>(datos), <span class="st">&quot;registros de datos.csv</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;✗ INCONSISTENCIA: Se esperaban&quot;</span>, <span class="fu">nrow</span>(datos), <span class="st">&quot;registros pero se obtuvieron&quot;</span>, <span class="fu">nrow</span>(datos_unificado), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a>}</span></code></pre></div>
 <pre><code>## ✓ CONSISTENCIA: El merge preservó todos los 4704 registros de datos.csv</code></pre>
 <h3 id="id_2-verificar-que-no-haya-valores-na-en-la-columna-categoriaproducto">2.
 Verificar que no haya valores NA en la columna
 <code>Categoria.Producto</code></h3>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>na_count <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(datos_unificado<span class="sc">$</span>Categoria.Producto))</span>
-<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="cf">if</span> (na_count <span class="sc">==</span> <span class="dv">0</span>) {</span>
-<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;✓ Todos los&quot;</span>, <span class="fu">nrow</span>(datos_unificado), <span class="st">&quot;registros tienen una categoría de producto asignada</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>} <span class="cf">else</span> {</span>
-<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;✗ Se encontraron&quot;</span>, na_count, <span class="st">&quot;registros sin categoría de producto</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>na_count <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(datos_unificado<span class="sc">$</span>Categoria.Producto))</span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a><span class="cf">if</span> (na_count <span class="sc">==</span> <span class="dv">0</span>) {</span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;✓ Todos los&quot;</span>, <span class="fu">nrow</span>(datos_unificado), <span class="st">&quot;registros tienen una categoría de producto asignada</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;✗ Se encontraron&quot;</span>, na_count, <span class="st">&quot;registros sin categoría de producto</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a>}</span></code></pre></div>
 <pre><code>## ✓ Todos los 4704 registros tienen una categoría de producto asignada</code></pre>
 <h3 id="id_3-distribución-de-categorías">3. Distribución de
 categorías</h3>
-<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Distribución por Categoria.Producto:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Distribución por Categoria.Producto:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <pre><code>## Distribución por Categoria.Producto:</code></pre>
-<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">table</span>(datos_unificado<span class="sc">$</span>Categoria.Producto))</span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">table</span>(datos_unificado<span class="sc">$</span>Categoria.Producto))</span></code></pre></div>
 <pre><code>## 
 ##      Digital Dispositivos 
 ##         2016         2688</code></pre>
 <h3 id="id_4-vista-previa-del-dataset-unificado">4. Vista previa del
 dataset unificado</h3>
-<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Primeras 6 filas del dataset unificado:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Primeras 6 filas del dataset unificado:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <pre><code>## Primeras 6 filas del dataset unificado:</code></pre>
-<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a><span class="fu">head</span>(datos_unificado)</span></code></pre></div>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a><span class="fu">head</span>(datos_unificado)</span></code></pre></div>
 <pre><code>##   Tipo_Producto Periodo               Region   Ingresos      Gastos
 ## 1    Accesorios Q1 2025  AGO - África/Angola   66319.70   56708.153
 ## 2    Accesorios Q4 2027 IDN - Asia/Indonesia  538382.38  469312.065
@@ -686,17 +708,17 @@ dataset unificado</h3>
 ## 4    Accesorios Q4 2027     CHN - Asia/China 1806111.46 1600101.874
 ## 5    Accesorios Q3 2027 FRA - Europa/Francia  167555.28  164703.274
 ## 6    Accesorios Q2 2027   KEN - África/Kenia   94899.46   88929.975
-##   Categoria.Producto
-## 1       Dispositivos
-## 2       Dispositivos
-## 3       Dispositivos
-## 4       Dispositivos
-## 5       Dispositivos
-## 6       Dispositivos</code></pre>
-<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Últimas 6 filas del dataset unificado:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+##   Categoria.Producto Trimestre Anio Codigo_Pais Continente      Pais
+## 1       Dispositivos        Q1 2025         AGO     África    Angola
+## 2       Dispositivos        Q4 2027         IDN       Asia Indonesia
+## 3       Dispositivos        Q3 2027         NOR     Europa   Noruega
+## 4       Dispositivos        Q4 2027         CHN       Asia     China
+## 5       Dispositivos        Q3 2027         FRA     Europa   Francia
+## 6       Dispositivos        Q2 2027         KEN     África     Kenia</code></pre>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Últimas 6 filas del dataset unificado:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <pre><code>## 
 ## Últimas 6 filas del dataset unificado:</code></pre>
-<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a><span class="fu">tail</span>(datos_unificado)</span></code></pre></div>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" tabindex="-1"></a><span class="fu">tail</span>(datos_unificado)</span></code></pre></div>
 <pre><code>##      Tipo_Producto Periodo                        Region   Ingresos    Gastos
 ## 4699            TV Q3 2025      GBR - Europa/Reino Unido  89433.135 55312.927
 ## 4700            TV Q2 2025 KOR - Asia/República de Corea  89311.286 59044.683
@@ -704,28 +726,40 @@ dataset unificado</h3>
 ## 4702            TV Q2 2025         ECU - América/Ecuador  27384.945 16097.585
 ## 4703            TV Q1 2025               IRN - Asia/Irán 119768.863 65328.471
 ## 4704            TV Q4 2027   NZL - Oceanía/Nueva Zelanda   6571.492  4343.310
-##      Categoria.Producto
-## 4699            Digital
-## 4700            Digital
-## 4701            Digital
-## 4702            Digital
-## 4703            Digital
-## 4704            Digital</code></pre>
+##      Categoria.Producto Trimestre Anio Codigo_Pais Continente
+## 4699            Digital        Q3 2025         GBR     Europa
+## 4700            Digital        Q2 2025         KOR       Asia
+## 4701            Digital        Q1 2025         SWE     Europa
+## 4702            Digital        Q2 2025         ECU    América
+## 4703            Digital        Q1 2025         IRN       Asia
+## 4704            Digital        Q4 2027         NZL    Oceanía
+##                    Pais
+## 4699        Reino Unido
+## 4700 República de Corea
+## 4701             Suecia
+## 4702            Ecuador
+## 4703               Irán
+## 4704      Nueva Zelanda</code></pre>
 <h3 id="id_5-estructura-del-dataset">5. Estructura del dataset</h3>
-<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" tabindex="-1"></a><span class="fu">str</span>(datos_unificado)</span></code></pre></div>
-<pre><code>## &#39;data.frame&#39;:    4704 obs. of  6 variables:
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" tabindex="-1"></a><span class="fu">str</span>(datos_unificado)</span></code></pre></div>
+<pre><code>## &#39;data.frame&#39;:    4704 obs. of  11 variables:
 ##  $ Tipo_Producto     : chr  &quot;Accesorios&quot; &quot;Accesorios&quot; &quot;Accesorios&quot; &quot;Accesorios&quot; ...
 ##  $ Periodo           : chr  &quot;Q1 2025&quot; &quot;Q4 2027&quot; &quot;Q3 2027&quot; &quot;Q4 2027&quot; ...
 ##  $ Region            : chr  &quot;AGO - África/Angola&quot; &quot;IDN - Asia/Indonesia&quot; &quot;NOR - Europa/Noruega&quot; &quot;CHN - Asia/China&quot; ...
 ##  $ Ingresos          : num  66320 538382 10368 1806111 167555 ...
 ##  $ Gastos            : num  56708 469312 9175 1600102 164703 ...
-##  $ Categoria.Producto: chr  &quot;Dispositivos&quot; &quot;Dispositivos&quot; &quot;Dispositivos&quot; &quot;Dispositivos&quot; ...</code></pre>
+##  $ Categoria.Producto: chr  &quot;Dispositivos&quot; &quot;Dispositivos&quot; &quot;Dispositivos&quot; &quot;Dispositivos&quot; ...
+##  $ Trimestre         : chr  &quot;Q1&quot; &quot;Q4&quot; &quot;Q3&quot; &quot;Q4&quot; ...
+##  $ Anio              : chr  &quot;2025&quot; &quot;2027&quot; &quot;2027&quot; &quot;2027&quot; ...
+##  $ Codigo_Pais       : chr  &quot;AGO&quot; &quot;IDN&quot; &quot;NOR&quot; &quot;CHN&quot; ...
+##  $ Continente        : chr  &quot;África&quot; &quot;Asia&quot; &quot;Europa&quot; &quot;Asia&quot; ...
+##  $ Pais              : chr  &quot;Angola&quot; &quot;Indonesia&quot; &quot;Noruega&quot; &quot;China&quot; ...</code></pre>
 <h2 id="exportar-resultado">Exportar resultado</h2>
-<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" tabindex="-1"></a><span class="fu">write.csv</span>(datos_unificado, <span class="at">file =</span> <span class="st">&quot;data/processed/datos_unificado.csv&quot;</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb33-2"><a href="#cb33-2" tabindex="-1"></a></span>
-<span id="cb33-3"><a href="#cb33-3" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Archivo exportado exitosamente:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" tabindex="-1"></a><span class="fu">write.csv</span>(datos_unificado, <span class="at">file =</span> <span class="st">&quot;data/processed/datos_unificado.csv&quot;</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb37-2"><a href="#cb37-2" tabindex="-1"></a></span>
+<span id="cb37-3"><a href="#cb37-3" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Archivo exportado exitosamente:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <pre><code>## Archivo exportado exitosamente:</code></pre>
-<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;- data/processed/datos_unificado.csv</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;- data/processed/datos_unificado.csv</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <pre><code>## - data/processed/datos_unificado.csv</code></pre>
 
 </body>

@@ -55,6 +55,27 @@ cat("Dimensiones del dataset unificado:", nrow(datos_unificado), "filas x", ncol
 cat("Columnas:", paste(colnames(datos_unificado), collapse = ", "), "\n")
 ```
 
+## Separación de columnas Region y Periodo
+
+Para facilitar la generación de reportes detallados y agrupaciones por zona geográfica o período temporal, separamos:
+* **`Periodo`** en `Trimestre` y `Anio`.
+* **`Region`** en `Codigo_Pais`, `Continente` y `Pais`.
+
+```{r transform-data}
+# 1. Separar columna Periodo en Trimestre y Anio
+datos_unificado$Trimestre <- sub("(Q[1-4]).*", "\\1", datos_unificado$Periodo)
+datos_unificado$Anio      <- sub(".*([0-9]{4})", "\\1", datos_unificado$Periodo)
+
+# 2. Separar columna Region en Codigo_Pais, Continente y Pais
+datos_unificado$Codigo_Pais <- sub(" - .*", "", datos_unificado$Region)
+datos_unificado$Continente  <- sub("^.* - ([^/]+)/.*$", "\\1", datos_unificado$Region)
+datos_unificado$Pais        <- sub("^.*/", "", datos_unificado$Region)
+
+cat("Nuevas dimensiones tras transformaciones:", nrow(datos_unificado), "filas x", ncol(datos_unificado), "columnas\n")
+cat("Columnas actuales:\n", paste(colnames(datos_unificado), collapse = ", "), "\n")
+```
+
+
 ## Verificación de consistencia
 
 ### 1. Cantidad de registros

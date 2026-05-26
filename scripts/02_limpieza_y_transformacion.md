@@ -1,7 +1,7 @@
 02 - Limpieza y Transformación
 ================
 BI Project 1
-2026-05-17
+2026-05-26
 
 ## Objetivo
 
@@ -37,7 +37,7 @@ cat("Dimensiones de productos.csv:", nrow(productos), "filas x", ncol(productos)
 
 La columna común es `Tipo_Producto` (en `datos`) y `Tipo.Producto` (en
 `productos`, nombre transformado automáticamente por R al leer CSV con
-espacios).\
+espacios).  
 Se usa un `merge` de tipo `left` para conservar todos los registros de
 `datos`.
 
@@ -62,6 +62,35 @@ cat("Columnas:", paste(colnames(datos_unificado), collapse = ", "), "\n")
 ```
 
     ## Columnas: Tipo_Producto, Periodo, Region, Ingresos, Gastos, Categoria.Producto
+
+## Separación de columnas Region y Periodo
+
+Para facilitar la generación de reportes detallados y agrupaciones por
+zona geográfica o período temporal, separamos: \* **`Periodo`** en
+`Trimestre` y `Anio`. \* **`Region`** en `Codigo_Pais`, `Continente` y
+`Pais`.
+
+``` r
+# 1. Separar columna Periodo en Trimestre y Anio
+datos_unificado$Trimestre <- sub("(Q[1-4]).*", "\\1", datos_unificado$Periodo)
+datos_unificado$Anio      <- sub(".*([0-9]{4})", "\\1", datos_unificado$Periodo)
+
+# 2. Separar columna Region en Codigo_Pais, Continente y Pais
+datos_unificado$Codigo_Pais <- sub(" - .*", "", datos_unificado$Region)
+datos_unificado$Continente  <- sub("^.* - ([^/]+)/.*$", "\\1", datos_unificado$Region)
+datos_unificado$Pais        <- sub("^.*/", "", datos_unificado$Region)
+
+cat("Nuevas dimensiones tras transformaciones:", nrow(datos_unificado), "filas x", ncol(datos_unificado), "columnas\n")
+```
+
+    ## Nuevas dimensiones tras transformaciones: 4704 filas x 11 columnas
+
+``` r
+cat("Columnas actuales:\n", paste(colnames(datos_unificado), collapse = ", "), "\n")
+```
+
+    ## Columnas actuales:
+    ##  Tipo_Producto, Periodo, Region, Ingresos, Gastos, Categoria.Producto, Trimestre, Anio, Codigo_Pais, Continente, Pais
 
 ## Verificación de consistencia
 
@@ -143,13 +172,13 @@ head(datos_unificado)
     ## 4    Accesorios Q4 2027     CHN - Asia/China 1806111.46 1600101.874
     ## 5    Accesorios Q3 2027 FRA - Europa/Francia  167555.28  164703.274
     ## 6    Accesorios Q2 2027   KEN - África/Kenia   94899.46   88929.975
-    ##   Categoria.Producto
-    ## 1       Dispositivos
-    ## 2       Dispositivos
-    ## 3       Dispositivos
-    ## 4       Dispositivos
-    ## 5       Dispositivos
-    ## 6       Dispositivos
+    ##   Categoria.Producto Trimestre Anio Codigo_Pais Continente      Pais
+    ## 1       Dispositivos        Q1 2025         AGO     África    Angola
+    ## 2       Dispositivos        Q4 2027         IDN       Asia Indonesia
+    ## 3       Dispositivos        Q3 2027         NOR     Europa   Noruega
+    ## 4       Dispositivos        Q4 2027         CHN       Asia     China
+    ## 5       Dispositivos        Q3 2027         FRA     Europa   Francia
+    ## 6       Dispositivos        Q2 2027         KEN     África     Kenia
 
 ``` r
 cat("\nÚltimas 6 filas del dataset unificado:\n")
@@ -169,13 +198,20 @@ tail(datos_unificado)
     ## 4702            TV Q2 2025         ECU - América/Ecuador  27384.945 16097.585
     ## 4703            TV Q1 2025               IRN - Asia/Irán 119768.863 65328.471
     ## 4704            TV Q4 2027   NZL - Oceanía/Nueva Zelanda   6571.492  4343.310
-    ##      Categoria.Producto
-    ## 4699            Digital
-    ## 4700            Digital
-    ## 4701            Digital
-    ## 4702            Digital
-    ## 4703            Digital
-    ## 4704            Digital
+    ##      Categoria.Producto Trimestre Anio Codigo_Pais Continente
+    ## 4699            Digital        Q3 2025         GBR     Europa
+    ## 4700            Digital        Q2 2025         KOR       Asia
+    ## 4701            Digital        Q1 2025         SWE     Europa
+    ## 4702            Digital        Q2 2025         ECU    América
+    ## 4703            Digital        Q1 2025         IRN       Asia
+    ## 4704            Digital        Q4 2027         NZL    Oceanía
+    ##                    Pais
+    ## 4699        Reino Unido
+    ## 4700 República de Corea
+    ## 4701             Suecia
+    ## 4702            Ecuador
+    ## 4703               Irán
+    ## 4704      Nueva Zelanda
 
 ### 5. Estructura del dataset
 
@@ -183,13 +219,18 @@ tail(datos_unificado)
 str(datos_unificado)
 ```
 
-    ## 'data.frame':    4704 obs. of  6 variables:
+    ## 'data.frame':    4704 obs. of  11 variables:
     ##  $ Tipo_Producto     : chr  "Accesorios" "Accesorios" "Accesorios" "Accesorios" ...
     ##  $ Periodo           : chr  "Q1 2025" "Q4 2027" "Q3 2027" "Q4 2027" ...
     ##  $ Region            : chr  "AGO - África/Angola" "IDN - Asia/Indonesia" "NOR - Europa/Noruega" "CHN - Asia/China" ...
     ##  $ Ingresos          : num  66320 538382 10368 1806111 167555 ...
     ##  $ Gastos            : num  56708 469312 9175 1600102 164703 ...
     ##  $ Categoria.Producto: chr  "Dispositivos" "Dispositivos" "Dispositivos" "Dispositivos" ...
+    ##  $ Trimestre         : chr  "Q1" "Q4" "Q3" "Q4" ...
+    ##  $ Anio              : chr  "2025" "2027" "2027" "2027" ...
+    ##  $ Codigo_Pais       : chr  "AGO" "IDN" "NOR" "CHN" ...
+    ##  $ Continente        : chr  "África" "Asia" "Europa" "Asia" ...
+    ##  $ Pais              : chr  "Angola" "Indonesia" "Noruega" "China" ...
 
 ## Exportar resultado
 
