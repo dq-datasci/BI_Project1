@@ -1,0 +1,10 @@
+name: BI_Project1_Dashboard
+title:
+username: dqdatasci
+account: dqdatasci
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 17425318
+bundleId: 12044801
+url: https://dqdatasci.shinyapps.io/BI_Project1_Dashboard/
+version: 1

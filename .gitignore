@@ -1,0 +1,2 @@
+# Ignorar los datos duplicados de dashboard/data que se generan temporalmente con deploy.R
+reports/dashboard/data/
