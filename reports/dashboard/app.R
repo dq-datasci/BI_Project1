@@ -49,6 +49,35 @@ df_continente <- datos %>%
 
 continentes <- sort(unique(df_continente$Continente))
 
+# Pre-aggregated data for Tab 3 (Producto x Continente)
+df_prod_cont <- datos %>%
+  group_by(Periodo, Tipo_Producto, Continente) %>%
+  summarise(
+    Ingresos = sum(Ingresos, na.rm = TRUE),
+    Gastos = sum(Gastos, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    Margen = Ingresos - Gastos,
+    Periodo = factor(Periodo, levels = period_order, ordered = TRUE)
+  )
+
+# UI
+df_metas <- datos %>%
+  group_by(Periodo) %>%
+  summarise(
+    Ingresos = sum(Ingresos, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    Periodo = factor(Periodo, levels = period_order, ordered = TRUE)
+  )
+meta_global <- mean(df_metas$Ingresos)
+df_metas <- df_metas %>%
+  mutate(
+    Supera_Meta = Ingresos >= meta_global
+  )
+
 # UI
 ui <- navbarPage(
   title = "BI Dashboard",
@@ -88,6 +117,52 @@ ui <- navbarPage(
         br(),
         plotOutput(outputId = "margen_plot_cont", height = "400px")
       )
+    )
+  ),
+  
+  # Tab 3: Por Producto y Continente
+  tabPanel("Producto y Continente",
+    sidebarLayout(
+      sidebarPanel(
+        selectInput("producto_combo", "Seleccione Tipo de Producto:", choices = productos, selected = "PC"),
+        selectInput("continente_combo", "Seleccione Continente:", choices = continentes, selected = "América")
+      ),
+      mainPanel(
+        plotOutput("ingresos_gastos_plot_combo", height = "400px"),
+        br(),
+        plotOutput("margen_plot_combo", height = "400px")
+      )
+    )
+  ),
+  
+  # Tab 4: Análisis de Metas
+  tabPanel("Metas de Ingreso",
+    mainPanel(
+      width = 12,
+      plotOutput("metas_plot", height = "500px")
+    )
+  ),
+  
+  # Tab 3: Por Producto y Continente
+  tabPanel("Producto y Continente",
+    sidebarLayout(
+      sidebarPanel(
+        selectInput("producto_combo", "Seleccione Tipo de Producto:", choices = productos, selected = "PC"),
+        selectInput("continente_combo", "Seleccione Continente:", choices = continentes, selected = "América")
+      ),
+      mainPanel(
+        plotOutput("ingresos_gastos_plot_combo", height = "400px"),
+        br(),
+        plotOutput("margen_plot_combo", height = "400px")
+      )
+    )
+  ),
+  
+  # Tab 4: Análisis de Metas
+  tabPanel("Metas de Ingreso",
+    mainPanel(
+      width = 12,
+      plotOutput("metas_plot", height = "500px")
     )
   )
 )
@@ -173,6 +248,49 @@ server <- function(input, output) {
       scale_y_continuous(labels = scales::label_comma()) +
       theme_minimal() +
       theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  })
+  
+  # --- Tab 3: Por Producto y Continente ---
+  datos_filtrados_combo <- reactive({
+    df_prod_cont %>% filter(Tipo_Producto == input$producto_combo, Continente == input$continente_combo)
+  })
+  
+  output$ingresos_gastos_plot_combo <- renderPlot({
+    df <- datos_filtrados_combo()
+    req(nrow(df) > 0)
+    df_long <- df %>% select(Periodo, Ingresos, Gastos) %>% pivot_longer(cols = c(Ingresos, Gastos), names_to = "Metrica", values_to = "Valor")
+    ggplot(df_long, aes(x = Periodo, y = Valor, color = Metrica, group = Metrica)) +
+      geom_line(linewidth = 1) + geom_point(size = 2.5) +
+      labs(title = paste("Ingresos y Gastos -", input$producto_combo, "en", input$continente_combo), x = "Periodo", y = "Monto") +
+      scale_y_continuous(labels = scales::label_comma()) + theme_minimal() + theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "bottom")
+  })
+  
+  output$margen_plot_combo <- renderPlot({
+    df <- datos_filtrados_combo()
+    req(nrow(df) > 0)
+    ggplot(df, aes(x = Periodo, y = Margen, group = 1)) +
+      geom_line(color = "purple", linewidth = 1) + geom_point(color = "purple", size = 2.5) +
+      geom_hline(yintercept = 0, linetype = "dashed", color = "red", alpha = 0.5) +
+      labs(title = paste("Margen -", input$producto_combo, "en", input$continente_combo), x = "Periodo", y = "Margen") +
+      scale_y_continuous(labels = scales::label_comma()) + theme_minimal() + theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  })
+
+  # --- Tab 4: Metas ---
+  output$metas_plot <- renderPlot({
+    ggplot(df_metas, aes(x = Periodo, y = Ingresos, fill = Supera_Meta)) +
+      geom_col(alpha = 0.8) +
+      geom_hline(yintercept = meta_global, linetype = "dashed", color = "black", linewidth = 1.2) +
+      scale_fill_manual(values = c("TRUE" = "#27AE60", "FALSE" = "#E74C3C"), labels = c("No Supera", "Supera Meta")) +
+      labs(
+        title = "Evolutivo de Ingresos vs Meta Promedio Global",
+        subtitle = paste("Meta Promedio:", scales::label_comma()(meta_global)),
+        x = "Periodo", y = "Ingresos Totales", fill = "Estado"
+      ) +
+      scale_y_continuous(labels = scales::label_comma()) +
+      theme_minimal() +
+      theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 12), 
+            title = element_text(size = 14),
+            legend.position = "bottom")
   })
 }
 
