@@ -3,6 +3,7 @@ title: "Evolutivo de Ingresos y Gastos"
 subtitle: "Análisis temporal de ingresos y gastos por período"
 author: "Business Intelligence - Proyecto 1"
 date: "`r Sys.Date()`"
+always_allow_html: true
 output:
   github_document: default
   pdf_document: default
@@ -237,3 +238,73 @@ Analizando específicamente el trimestre **Q3 2027**, el producto con el mejor m
 Se evidencia una clara división en el modelo de negocio:
 - Los productos digitales o servicios (Música, TV, Aplicaciones) lideran consistentemente la rentabilidad porcentual (alrededor del 38-41%).
 - Los productos de hardware físico (Accesorios, PC, Celulares, Tablets) arrastran estructuras de costos mucho más pesadas, dejando márgenes notablemente inferiores (12-16%).
+
+## Análisis por Continente
+
+Esta sección agrupa y analiza el comportamiento financiero por regiones geográficas a nivel continental.
+
+```{r agg-continente}
+evolutivo_continente <- datos %>%
+  group_by(Periodo, Continente) %>%
+  summarise(
+    Total_Ingresos = sum(Ingresos, na.rm = TRUE),
+    Total_Gastos   = sum(Gastos, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    Periodo_num = factor(Periodo, levels = sort(unique(Periodo)), ordered = TRUE),
+    Diferencia = Total_Ingresos - Total_Gastos,
+    Margen_Pct = (Diferencia / Total_Ingresos) * 100
+  ) %>%
+  arrange(Periodo_num, desc(Total_Ingresos))
+```
+
+### Gráfico de Evolución (Continente)
+
+```{r plot-continente, fig.width=14, fig.height=8}
+# Evolutivo por continente formato largo
+evol_cont_largo <- evolutivo_continente %>%
+  tidyr::pivot_longer(
+    cols = c(Total_Ingresos, Total_Gastos),
+    names_to = "Tipo",
+    values_to = "Valor"
+  ) %>%
+  mutate(Tipo = recode(Tipo, Total_Ingresos = "Ingresos", Total_Gastos = "Gastos"))
+
+ggplot(evol_cont_largo, aes(x = Periodo_num, y = Valor, colour = Tipo, group = Tipo)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  facet_wrap(~ Continente, scales = "free_y") +
+  scale_y_continuous(labels = dollar_format(prefix = "$", big.mark = ",")) +
+  scale_color_manual(values = c("Ingresos" = "#2E86C1", "Gastos" = "#E74C3C")) +
+  labs(
+    title = "Evolución de Ingresos y Gastos por Continente",
+    x = "Período",
+    y = "Total (USD)",
+    colour = "Tipo"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "bottom")
+```
+
+### Conclusiones de Ingresos y Gastos Regionales
+
+```{r data-continente-global}
+# Agregación global para sustentar las conclusiones
+resumen_cont <- datos %>%
+  group_by(Continente) %>%
+  summarise(
+    Total_Ingresos = sum(Ingresos, na.rm = TRUE),
+    Total_Gastos = sum(Gastos, na.rm = TRUE),
+    Diferencia = Total_Ingresos - Total_Gastos,
+    Margen_Pct = (Diferencia / Total_Ingresos) * 100
+  ) %>%
+  arrange(desc(Total_Ingresos))
+```
+
+A partir de los datos históricos agregados, podemos extraer las siguientes conclusiones estratégicas sobre las regiones:
+
+1. **Mayor Volumen (Asia)**: **Asia** es, con diferencia, el continente que más ingresos totales genera para la compañía (superando los 1.37 billones acumulados). Sin embargo, arrastra una estructura de gastos muy elevada, lo que resulta en un margen de rentabilidad relativamente bajo (17.1%).
+2. **Equilibrio Volumen/Rentabilidad (América y Europa)**: **América** es el segundo mayor mercado en volumen (más de 1.16 billones) pero presume de un margen sumamente saludable del **22.5%**. **Europa** presenta un comportamiento y rentabilidad muy similar (22.0%), posicionando a ambas regiones como los motores financieros más estables y balanceados de la compañía.
+3. **Máxima Rentabilidad Porcentual (Oceanía)**: Curiosamente, **Oceanía** posee el margen operativo más alto de todos (**28.1%**). A pesar de esto, su volumen absoluto de ventas (15.1 millones) es muy inferior al resto, indicando que es un mercado de nicho altamente rentable pero poco representativo en los ingresos globales.
+4. **Desempeño Medio (África)**: **África** se mantiene en una posición intermedia con ingresos consolidados importantes y un margen moderado del 18.8%.
