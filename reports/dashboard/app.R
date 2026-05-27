@@ -5,8 +5,10 @@ library(tidyr)
 library(scales)
 
 # Determine app directory and load data
-app_dir <- getwd()
-if (basename(app_dir) == "dashboard") {
+if (file.exists("data/datos_unificado.csv")) {
+  # Path for Shinyapps.io deployment
+  data_path <- "data/datos_unificado.csv"
+} else if (basename(getwd()) == "dashboard") {
   data_path <- "../../data/processed/datos_unificado.csv"
 } else {
   data_path <- "data/processed/datos_unificado.csv"
