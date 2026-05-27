@@ -28,7 +28,7 @@ library(kableExtra)
 
 ```{r data}
 # Cargar datos
-datos <- read.csv("../data/processed/datos.csv", stringsAsFactors = FALSE)
+datos <- read.csv("../data/processed/datos_unificado.csv", stringsAsFactors = FALSE)
 
 # Verificar estructura
 str(datos)
