@@ -173,3 +173,67 @@ peor  <- evolutivo %>% slice_min(Diferencia)
   `r dollar(ultimo$Total_Ingresos, prefix = "$", big.mark = ",")` y los gastos de
   `r dollar(ultimo$Total_Gastos, prefix = "$", big.mark = ",")`,
   resultando en un margen de `r sprintf("%.1f%%", ultimo$Margen_Pct)`.
+
+## Análisis por Tipo de Producto
+
+Esta sección desglosa los ingresos, gastos y márgenes por tipo de producto a lo largo de los períodos.
+
+```{r agg-producto}
+evolutivo_producto <- datos %>%
+  group_by(Periodo, Tipo_Producto) %>%
+  summarise(
+    Total_Ingresos = sum(Ingresos, na.rm = TRUE),
+    Total_Gastos   = sum(Gastos, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    Periodo_num = factor(Periodo, levels = sort(unique(Periodo)), ordered = TRUE),
+    Diferencia = Total_Ingresos - Total_Gastos,
+    Margen_Pct = (Diferencia / Total_Ingresos) * 100
+  ) %>%
+  arrange(Periodo_num, desc(Margen_Pct))
+```
+
+### Gráfico de Evolución (Producto)
+
+```{r plot-producto, fig.width=14, fig.height=8}
+# Evolutivo por producto formato largo
+evol_prod_largo <- evolutivo_producto %>%
+  tidyr::pivot_longer(
+    cols = c(Total_Ingresos, Total_Gastos),
+    names_to = "Tipo",
+    values_to = "Valor"
+  ) %>%
+  mutate(Tipo = recode(Tipo, Total_Ingresos = "Ingresos", Total_Gastos = "Gastos"))
+
+ggplot(evol_prod_largo, aes(x = Periodo_num, y = Valor, colour = Tipo, group = Tipo)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  facet_wrap(~ Tipo_Producto, scales = "free_y") +
+  scale_y_continuous(labels = dollar_format(prefix = "$", big.mark = ",")) +
+  scale_color_manual(values = c("Ingresos" = "#2E86C1", "Gastos" = "#E74C3C")) +
+  labs(
+    title = "Evolución de Ingresos y Gastos por Tipo de Producto",
+    x = "Período",
+    y = "Total (USD)",
+    colour = "Tipo"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "bottom")
+```
+
+### Mejor Margen en Q3 2027
+
+```{r best-margin-q3}
+q3_2027_prod <- evolutivo_producto %>%
+  filter(Periodo == "Q3 2027") %>%
+  arrange(desc(Margen_Pct))
+
+mejor_producto_q3 <- q3_2027_prod[1, ]
+```
+
+Analizando específicamente el trimestre **Q3 2027**, el producto con el mejor margen operativo es **`r mejor_producto_q3$Tipo_Producto`** con un **`r sprintf("%.1f%%", mejor_producto_q3$Margen_Pct)`**.
+
+Se evidencia una clara división en el modelo de negocio:
+- Los productos digitales o servicios (Música, TV, Aplicaciones) lideran consistentemente la rentabilidad porcentual (alrededor del 38-41%).
+- Los productos de hardware físico (Accesorios, PC, Celulares, Tablets) arrastran estructuras de costos mucho más pesadas, dejando márgenes notablemente inferiores (12-16%).
