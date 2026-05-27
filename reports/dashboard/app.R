@@ -141,29 +141,6 @@ ui <- navbarPage(
       width = 12,
       plotOutput("metas_plot", height = "500px")
     )
-  ),
-  
-  # Tab 3: Por Producto y Continente
-  tabPanel("Producto y Continente",
-    sidebarLayout(
-      sidebarPanel(
-        selectInput("producto_combo", "Seleccione Tipo de Producto:", choices = productos, selected = "PC"),
-        selectInput("continente_combo", "Seleccione Continente:", choices = continentes, selected = "América")
-      ),
-      mainPanel(
-        plotOutput("ingresos_gastos_plot_combo", height = "400px"),
-        br(),
-        plotOutput("margen_plot_combo", height = "400px")
-      )
-    )
-  ),
-  
-  # Tab 4: Análisis de Metas
-  tabPanel("Metas de Ingreso",
-    mainPanel(
-      width = 12,
-      plotOutput("metas_plot", height = "500px")
-    )
   )
 )
 
