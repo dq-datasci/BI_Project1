@@ -256,24 +256,22 @@ cat("\nTotal de tipos de producto:", length(tipo_table), "\n")
     ## 
     ## Total de tipos de producto: 7
 
-#### Periodo
+#### Gestión / Año
 
 ``` r
-cat("=== Distribución de Periodo ===\n")
+cat("=== Distribución de Gestión / Año ===\n")
 ```
 
-    ## === Distribución de Periodo ===
+    ## === Distribución de Gestión / Año ===
 
 ``` r
-periodo_table <- table(datos$Periodo)
-print(periodo_table)
+anio_table <- table(datos$Anio)
+print(anio_table)
 ```
 
     ## 
-    ## Q1 2025 Q1 2026 Q1 2027 Q2 2025 Q2 2026 Q2 2027 Q3 2025 Q3 2026 Q3 2027 Q4 2025 
-    ##     392     392     392     392     392     392     392     392     392     392 
-    ## Q4 2026 Q4 2027 
-    ##     392     392
+    ## 2025 2026 2027 
+    ## 1568 1568 1568
 
 ``` r
 cat("\nProporciones:\n")
@@ -283,121 +281,58 @@ cat("\nProporciones:\n")
     ## Proporciones:
 
 ``` r
-print(prop.table(periodo_table) * 100)
+print(prop.table(anio_table) * 100)
 ```
 
     ## 
-    ##  Q1 2025  Q1 2026  Q1 2027  Q2 2025  Q2 2026  Q2 2027  Q3 2025  Q3 2026 
-    ## 8.333333 8.333333 8.333333 8.333333 8.333333 8.333333 8.333333 8.333333 
-    ##  Q3 2027  Q4 2025  Q4 2026  Q4 2027 
-    ## 8.333333 8.333333 8.333333 8.333333
+    ##     2025     2026     2027 
+    ## 33.33333 33.33333 33.33333
 
 ``` r
-cat("\nTotal de periodos:", length(periodo_table), "\n")
+cat("\nTotal de gestiones:", length(anio_table), "\n")
 ```
 
     ## 
-    ## Total de periodos: 12
+    ## Total de gestiones: 3
 
-#### Región
+#### Continente
 
 ``` r
-cat("=== Distribución de Región ===\n")
+cat("=== Distribución de Continente ===\n")
 ```
 
-    ## === Distribución de Región ===
+    ## === Distribución de Continente ===
 
 ``` r
-region_table <- table(datos$Region)
-print(region_table[order(region_table, decreasing = TRUE)])
-```
-
-    ## 
-    ##                AGO - África/Angola            ARG - América/Argentina 
-    ##                                 84                                 84 
-    ##            AUS - Oceanía/Australia               AUT - Europa/Austria 
-    ##                                 84                                 84 
-    ##               BEL - Europa/Bélgica               BRA - América/Brasil 
-    ##                                 84                                 84 
-    ##               CAN - América/Canadá                 CHE - Europa/Suiza 
-    ##                                 84                                 84 
-    ##                CHL - América/Chile                   CHN - Asia/China 
-    ##                                 84                                 84 
-    ##               CMR - África/Camerún             COL - América/Colombia 
-    ##                                 84                                 84 
-    ##           CRI - América/Costa Rica       CZE - Europa/República Checa 
-    ##                                 84                                 84 
-    ##              DEU - Europa/Alemania DOM - América/República Dominicana 
-    ##                                 84                                 84 
-    ##               DZA - África/Argelia              ECU - América/Ecuador 
-    ##                                 84                                 84 
-    ##                EGY - África/Egipto                ESP - Europa/España 
-    ##                                 84                                 84 
-    ##             FIN - Europa/Finlandia               FRA - Europa/Francia 
-    ##                                 84                                 84 
-    ##           GBR - Europa/Reino Unido                GRC - Europa/Grecia 
-    ##                                 84                                 84 
-    ##            GTM - América/Guatemala               HUN - Europa/Hungría 
-    ##                                 84                                 84 
-    ##               IDN - Asia/Indonesia                   IND - Asia/India 
-    ##                                 84                                 84 
-    ##               IRL - Europa/Irlanda                    IRN - Asia/Irán 
-    ##                                 84                                 84 
-    ##                  ISR - Asia/Israel                ITA - Europa/Italia 
-    ##                                 84                                 84 
-    ##                   JPN - Asia/Japón                 KEN - África/Kenia 
-    ##                                 84                                 84 
-    ##      KOR - Asia/República de Corea               MEX - América/México 
-    ##                                 84                                 84 
-    ##                 MYS - Asia/Malasia               NGA - África/Nigeria 
-    ##                                 84                                 84 
-    ##               NOR - Europa/Noruega        NZL - Oceanía/Nueva Zelanda 
-    ##                                 84                                 84 
-    ##                 PER - América/Perú               PHL - Asia/Filipinas 
-    ##                                 84                                 84 
-    ##               POL - Europa/Polonia              PRT - Europa/Portugal 
-    ##                                 84                                 84 
-    ##                   RUS - Asia/Rusia                 SDN - África/Sudán 
-    ##                                 84                                 84 
-    ##            SVK - Europa/Eslovaquia                SWE - Europa/Suecia 
-    ##                                 84                                 84 
-    ##               THA - Asia/Tailandia                 TUR - Asia/Turquía 
-    ##                                 84                                 84 
-    ##              TZA - África/Tanzania               UKR - Europa/Ucrania 
-    ##                                 84                                 84 
-    ##       USA - América/Estados Unidos            VEN - América/Venezuela 
-    ##                                 84                                 84 
-    ##                   YEM - Asia/Yemen             ZAF - África/Sudáfrica 
-    ##                                 84                                 84
-
-``` r
-cat("\nTop 10 regiones con más registros:\n")
+continente_table <- table(datos$Continente)
+print(continente_table[order(continente_table, decreasing = TRUE)])
 ```
 
     ## 
-    ## Top 10 regiones con más registros:
+    ##  Europa América    Asia  África Oceanía 
+    ##    1596    1092    1092     756     168
 
 ``` r
-sorted_region <- sort(region_table, decreasing = TRUE)
-print(head(sorted_region, 10))
+cat("\nProporciones por Continente:\n")
 ```
 
     ## 
-    ##     AGO - África/Angola ARG - América/Argentina AUS - Oceanía/Australia 
-    ##                      84                      84                      84 
-    ##    AUT - Europa/Austria    BEL - Europa/Bélgica    BRA - América/Brasil 
-    ##                      84                      84                      84 
-    ##    CAN - América/Canadá      CHE - Europa/Suiza     CHL - América/Chile 
-    ##                      84                      84                      84 
-    ##        CHN - Asia/China 
-    ##                      84
+    ## Proporciones por Continente:
 
 ``` r
-cat("\nTotal de regiones:", length(region_table), "\n")
+print(prop.table(continente_table) * 100)
 ```
 
     ## 
-    ## Total de regiones: 56
+    ##    África   América      Asia    Europa   Oceanía 
+    ## 16.071429 23.214286 23.214286 33.928571  3.571429
+
+``` r
+cat("\nTotal de continentes:", length(continente_table), "\n")
+```
+
+    ## 
+    ## Total de continentes: 5
 
 #### Categoría de Producto
 
@@ -725,6 +660,31 @@ cat("Rentabilidad promedio (Gastos/Ingresos):", mean(datos$Gastos / datos$Ingres
 
     ## Rentabilidad promedio (Gastos/Ingresos): 76.76164 %
 
+#### Interpretación del Negocio:
+
+Una correlación casi perfecta (0.993) representa una **asociación lineal
+positiva muy fuerte**. Desde el punto de vista del negocio, esto
+implica:
+
+1.  **Dependencia Operativa Estrecha (Estructura de Costes Variables)**:
+    Los gastos se incrementan casi de forma idéntica al aumento de los
+    ingresos. Esto sugiere que el modelo de negocio tiene una estructura
+    de costes predominantemente variable (por ejemplo, costes de
+    adquisición de productos, logística, etc.). A mayor volumen de
+    ventas, se incurre de inmediato en mayores gastos proporcionales
+    para dar soporte a esa demanda.
+2.  **Margen de Contribución Estable**: Dado que la relación es estrecha
+    y lineal, el margen bruto (diferencia entre Ingresos y Gastos)
+    mantiene un comportamiento predecible, con una rentabilidad promedio
+    constante en torno al 76.7% en gastos respecto a ingresos (23.3% de
+    margen operativo).
+3.  **Falta de Economías de Escala**: Una correlación tan cercana a 1.0
+    revela que el coste unitario no disminuye al aumentar el volumen. En
+    un negocio altamente escalable (como software puro), los ingresos
+    crecerían exponencialmente mientras los costes se estabilizan. Dado
+    que una gran fracción del catálogo son *Dispositivos* físicos, esto
+    explica la fuerte linealidad en los costos.
+
 ### 4.2 Ingresos por Tipo de Producto
 
 ``` r
@@ -867,52 +827,18 @@ print(rentabilidad)
     ## 6       Tablets  397689.7  341341.2        56348.44           14.16895
     ## 1    Accesorios  275399.3  235885.2        39514.11           14.34793
 
-### 4.5 Ingresos por Periodo (tendencia temporal)
+### 4.5 Ingresos por Gestión (Año) y Trimestre
 
 ``` r
-cat("=== Ingresos totales por Periodo ===\n")
+cat("=== Ingresos totales por Gestión / Año ===\n")
 ```
 
-    ## === Ingresos totales por Periodo ===
+    ## === Ingresos totales por Gestión / Año ===
 
 ``` r
-ingresos_periodo <- aggregate(Ingresos ~ Periodo, data = datos, FUN = sum)
-colnames(ingresos_periodo)[2] <- "Ingreso_Total"
-
-# Orden cronológico (Q1 a Q4 dentro de cada año)
-period_order <- c("Q1 2025", "Q2 2025", "Q3 2025", "Q4 2025",
-                  "Q1 2026", "Q2 2026", "Q3 2026", "Q4 2026",
-                  "Q1 2027", "Q2 2027", "Q3 2027", "Q4 2027")
-ingresos_periodo$Periodo <- factor(ingresos_periodo$Periodo, levels = period_order, ordered = TRUE)
-ingresos_periodo <- ingresos_periodo[order(ingresos_periodo$Periodo), ]
-print(ingresos_periodo)
-```
-
-    ##    Periodo Ingreso_Total
-    ## 1  Q1 2025     264135246
-    ## 4  Q2 2025     272669806
-    ## 7  Q3 2025     284148194
-    ## 10 Q4 2025     261783618
-    ## 2  Q1 2026     287788458
-    ## 5  Q2 2026     279901170
-    ## 8  Q3 2026     275226398
-    ## 11 Q4 2026     277637615
-    ## 3  Q1 2027     277903977
-    ## 6  Q2 2027     282564252
-    ## 9  Q3 2027     306576997
-    ## 12 Q4 2027     293098476
-
-``` r
-cat("\n=== Ingresos totales por Año ===\n")
-```
-
-    ## 
-    ## === Ingresos totales por Año ===
-
-``` r
-datos$Anio <- sub(".*(\\d{4})", "\\1", datos$Periodo)
 ingresos_anio <- aggregate(Ingresos ~ Anio, data = datos, FUN = sum)
 colnames(ingresos_anio)[2] <- "Ingreso_Total"
+ingresos_anio <- ingresos_anio[order(ingresos_anio$Anio), ]
 print(ingresos_anio)
 ```
 
@@ -922,16 +848,16 @@ print(ingresos_anio)
     ## 3 2027    1160143702
 
 ``` r
-cat("\n=== Ingresos totales por Trimestre (todos los años combinados) ===\n")
+cat("\n=== Ingresos totales por Trimestre ===\n")
 ```
 
     ## 
-    ## === Ingresos totales por Trimestre (todos los años combinados) ===
+    ## === Ingresos totales por Trimestre ===
 
 ``` r
-datos$Trimestre <- sub("(Q[1-4]).*", "\\1", datos$Periodo)
 ingresos_trimestre <- aggregate(Ingresos ~ Trimestre, data = datos, FUN = sum)
 colnames(ingresos_trimestre)[2] <- "Ingreso_Total"
+ingresos_trimestre <- ingresos_trimestre[order(ingresos_trimestre$Trimestre), ]
 print(ingresos_trimestre)
 ```
 
@@ -941,58 +867,75 @@ print(ingresos_trimestre)
     ## 3        Q3     865951589
     ## 4        Q4     832519709
 
-### 4.6 Región con mayores ingresos
-
 ``` r
-cat("=== Top 10 regiones con mayores ingresos totales ===\n")
-```
-
-    ## === Top 10 regiones con mayores ingresos totales ===
-
-``` r
-ingresos_region <- aggregate(Ingresos ~ Region, data = datos, FUN = sum)
-colnames(ingresos_region)[2] <- "Ingreso_Total"
-ingresos_region <- ingresos_region[order(ingresos_region$Ingreso_Total, decreasing = TRUE), ]
-print(head(ingresos_region, 10))
-```
-
-    ##                          Region Ingreso_Total
-    ## 53 USA - América/Estados Unidos     674904877
-    ## 10             CHN - Asia/China     520176883
-    ## 28             IND - Asia/India     416599602
-    ## 15        DEU - Europa/Alemania     325161122
-    ## 7          CAN - América/Canadá     234045728
-    ## 27         IDN - Asia/Indonesia     113635641
-    ## 6          BRA - América/Brasil      91994390
-    ## 38         NGA - África/Nigeria      80185876
-    ## 45             RUS - Asia/Rusia      64344329
-    ## 36         MEX - América/México      56938813
-
-``` r
-cat("\n=== Top 10 regiones con mayor ingreso promedio ===\n")
+cat("\n=== Tendencia Temporal Detallada (Trimestre y Año) ===\n")
 ```
 
     ## 
-    ## === Top 10 regiones con mayor ingreso promedio ===
+    ## === Tendencia Temporal Detallada (Trimestre y Año) ===
 
 ``` r
-ingresos_region_prom <- aggregate(Ingresos ~ Region, data = datos, FUN = mean)
-colnames(ingresos_region_prom)[2] <- "Ingreso_Promedio"
-ingresos_region_prom <- ingresos_region_prom[order(ingresos_region_prom$Ingreso_Promedio, decreasing = TRUE), ]
-print(head(ingresos_region_prom, 10))
+ingresos_detallado <- aggregate(Ingresos ~ Anio + Trimestre, data = datos, FUN = sum)
+ingresos_detallado <- ingresos_detallado[order(ingresos_detallado$Anio, ingresos_detallado$Trimestre), ]
+print(ingresos_detallado)
 ```
 
-    ##                          Region Ingreso_Promedio
-    ## 53 USA - América/Estados Unidos        8034581.9
-    ## 10             CHN - Asia/China        6192581.9
-    ## 28             IND - Asia/India        4959519.1
-    ## 15        DEU - Europa/Alemania        3870965.7
-    ## 7          CAN - América/Canadá        2786258.7
-    ## 27         IDN - Asia/Indonesia        1352805.2
-    ## 6          BRA - América/Brasil        1095171.3
-    ## 38         NGA - África/Nigeria         954593.8
-    ## 45             RUS - Asia/Rusia         766003.9
-    ## 36         MEX - América/México         677843.0
+    ##    Anio Trimestre  Ingresos
+    ## 1  2025        Q1 264135246
+    ## 4  2025        Q2 272669806
+    ## 7  2025        Q3 284148194
+    ## 10 2025        Q4 261783618
+    ## 2  2026        Q1 287788458
+    ## 5  2026        Q2 279901170
+    ## 8  2026        Q3 275226398
+    ## 11 2026        Q4 277637615
+    ## 3  2027        Q1 277903977
+    ## 6  2027        Q2 282564252
+    ## 9  2027        Q3 306576997
+    ## 12 2027        Q4 293098476
+
+### 4.6 Continente con mayores ingresos
+
+``` r
+cat("=== Ingresos totales por Continente ===\n")
+```
+
+    ## === Ingresos totales por Continente ===
+
+``` r
+ingresos_continente <- aggregate(Ingresos ~ Continente, data = datos, FUN = sum)
+colnames(ingresos_continente)[2] <- "Ingreso_Total"
+ingresos_continente <- ingresos_continente[order(ingresos_continente$Ingreso_Total, decreasing = TRUE), ]
+print(ingresos_continente)
+```
+
+    ##   Continente Ingreso_Total
+    ## 3       Asia    1377770900
+    ## 2    América    1168102723
+    ## 4     Europa     540191074
+    ## 1     África     262189503
+    ## 5    Oceanía      15180007
+
+``` r
+cat("\n=== Ingreso promedio por Continente ===\n")
+```
+
+    ## 
+    ## === Ingreso promedio por Continente ===
+
+``` r
+ingresos_continente_prom <- aggregate(Ingresos ~ Continente, data = datos, FUN = mean)
+colnames(ingresos_continente_prom)[2] <- "Ingreso_Promedio"
+ingresos_continente_prom <- ingresos_continente_prom[order(ingresos_continente_prom$Ingreso_Promedio, decreasing = TRUE), ]
+print(ingresos_continente_prom)
+```
+
+    ##   Continente Ingreso_Promedio
+    ## 3       Asia       1261694.96
+    ## 2    América       1069691.14
+    ## 1     África        346811.51
+    ## 4     Europa        338465.59
+    ## 5    Oceanía         90357.19
 
 ### 4.7 Ingresos por Categoría de Producto
 
@@ -1072,139 +1015,136 @@ print(seg_1)
     ## 4    Accesorios       Dispositivos         275399.3
     ## 3            TV            Digital         197067.2
 
-### 5.2 Ingresos por Tipo de Producto y Periodo (top por tipo)
+### 5.2 Ingresos por Tipo de Producto y Gestión / Año
 
 ``` r
-cat("=== Ingreso total por Tipo_Producto y Periodo ===\n")
+cat("=== Ingreso total por Tipo_Producto y Gestión / Año ===\n")
 ```
 
-    ## === Ingreso total por Tipo_Producto y Periodo ===
+    ## === Ingreso total por Tipo_Producto y Gestión / Año ===
 
 ``` r
-seg_2 <- aggregate(Ingresos ~ Tipo_Producto + Periodo, data = datos, FUN = sum)
-seg_2$Periodo <- factor(seg_2$Periodo, levels = period_order, ordered = TRUE)
-seg_2 <- seg_2[order(seg_2$Periodo, seg_2$Tipo_Producto), ]
-print(head(seg_2, 30))
+seg_2 <- aggregate(Ingresos ~ Tipo_Producto + Anio, data = datos, FUN = sum)
+seg_2 <- seg_2[order(seg_2$Anio, seg_2$Tipo_Producto), ]
+print(seg_2)
 ```
 
-    ##    Tipo_Producto Periodo  Ingresos
-    ## 1     Accesorios Q1 2025  15129348
-    ## 2   Aplicaciones Q1 2025  23470787
-    ## 3      Celulares Q1 2025  61919547
-    ## 4         Musica Q1 2025  29707480
-    ## 5             PC Q1 2025 102357177
-    ## 6        Tablets Q1 2025  21020169
-    ## 7             TV Q1 2025  10530738
-    ## 22    Accesorios Q2 2025  15507660
-    ## 23  Aplicaciones Q2 2025  24562854
-    ## 24     Celulares Q2 2025  65188119
-    ## 25        Musica Q2 2025  28107537
-    ## 26            PC Q2 2025 107275034
-    ## 27       Tablets Q2 2025  21187163
-    ## 28            TV Q2 2025  10841438
-    ## 43    Accesorios Q3 2025  14813546
-    ## 44  Aplicaciones Q3 2025  26595705
-    ## 45     Celulares Q3 2025  62226871
-    ## 46        Musica Q3 2025  31809396
-    ## 47            PC Q3 2025 116789385
-    ## 48       Tablets Q3 2025  21081621
-    ## 49            TV Q3 2025  10831670
-    ## 64    Accesorios Q4 2025  14790249
-    ## 65  Aplicaciones Q4 2025  24091173
-    ## 66     Celulares Q4 2025  61267790
-    ## 67        Musica Q4 2025  31462839
-    ## 68            PC Q4 2025  97502825
-    ## 69       Tablets Q4 2025  22176158
-    ## 70            TV Q4 2025  10492583
-    ## 8     Accesorios Q1 2026  15124991
-    ## 9   Aplicaciones Q1 2026  27231652
+    ##    Tipo_Producto Anio  Ingresos
+    ## 1     Accesorios 2025  60240803
+    ## 2   Aplicaciones 2025  98720519
+    ## 3      Celulares 2025 250602326
+    ## 4         Musica 2025 121087251
+    ## 5             PC 2025 423924421
+    ## 6        Tablets 2025  85465113
+    ## 7             TV 2025  42696429
+    ## 8     Accesorios 2026  60966449
+    ## 9   Aplicaciones 2026 104722953
+    ## 10     Celulares 2026 256148372
+    ## 11        Musica 2026 123198841
+    ## 12            PC 2026 442055170
+    ## 13       Tablets 2026  89938218
+    ## 14            TV 2026  43523638
+    ## 15    Accesorios 2027  63861100
+    ## 16  Aplicaciones 2027 106722091
+    ## 17     Celulares 2027 270487157
+    ## 18        Musica 2027 130029482
+    ## 19            PC 2027 450990677
+    ## 20       Tablets 2027  91844118
+    ## 21            TV 2027  46209076
 
 ``` r
-cat("...\n")
-```
-
-    ## ...
-
-``` r
-# Mejor periodo para cada tipo de producto
-cat("\n=== Mejor periodo (mayor ingreso) por Tipo_Producto ===\n")
+# Mejor gestión para cada tipo de producto
+cat("\n=== Mejor Gestión / Año (mayor ingreso) por Tipo_Producto ===\n")
 ```
 
     ## 
-    ## === Mejor periodo (mayor ingreso) por Tipo_Producto ===
+    ## === Mejor Gestión / Año (mayor ingreso) por Tipo_Producto ===
 
 ``` r
 for (tipo in unique(datos$Tipo_Producto)) {
   sub <- subset(seg_2, Tipo_Producto == tipo)
   mejor <- sub[which.max(sub$Ingresos), ]
-  cat(tipo, "→", as.character(mejor$Periodo), "con", round(mejor$Ingresos, 2), "\n")
+  cat(tipo, "→ Año/Gestión:", as.character(mejor$Anio), "con", round(mejor$Ingresos, 2), "\n")
 }
 ```
 
-    ## Accesorios → Q2 2027 con 16170412 
-    ## Aplicaciones → Q1 2026 con 27231652 
-    ## Celulares → Q2 2027 con 71841489 
-    ## Musica → Q2 2027 con 33938460 
-    ## PC → Q3 2027 con 128927133 
-    ## Tablets → Q2 2026 con 23572483 
-    ## TV → Q4 2027 con 11908895
+    ## Accesorios → Año/Gestión: 2027 con 63861100 
+    ## Aplicaciones → Año/Gestión: 2027 con 106722091 
+    ## Celulares → Año/Gestión: 2027 con 270487157 
+    ## Musica → Año/Gestión: 2027 con 130029482 
+    ## PC → Año/Gestión: 2027 con 450990677 
+    ## Tablets → Año/Gestión: 2027 con 91844118 
+    ## TV → Año/Gestión: 2027 con 46209076
 
-### 5.3 Top regiones por Tipo de Producto
+### 5.3 Distribución de Ingresos por Tipo de Producto y Continente
 
 ``` r
-cat("=== Top 3 regiones por Tipo_Producto (por ingreso total) ===\n")
+cat("=== Distribución de Ingreso Total por Tipo_Producto y Continente ===\n")
 ```
 
-    ## === Top 3 regiones por Tipo_Producto (por ingreso total) ===
+    ## === Distribución de Ingreso Total por Tipo_Producto y Continente ===
 
 ``` r
 for (tipo in unique(datos$Tipo_Producto)) {
   sub <- subset(datos, Tipo_Producto == tipo)
-  region_agg <- aggregate(Ingresos ~ Region, data = sub, FUN = sum)
-  region_agg <- region_agg[order(region_agg$Ingresos, decreasing = TRUE), ]
-  top3 <- head(region_agg, 3)
+  continente_agg <- aggregate(Ingresos ~ Continente, data = sub, FUN = sum)
+  continente_agg <- continente_agg[order(continente_agg$Ingresos, decreasing = TRUE), ]
   cat("\n---", tipo, "---\n")
-  for (i in 1:nrow(top3)) {
-    cat(i, ")", top3$Region[i], ":", round(top3$Ingresos[i], 2), "\n")
+  for (i in 1:nrow(continente_agg)) {
+    cat(i, ")", continente_agg$Continente[i], ":", round(continente_agg$Ingresos[i], 2), "\n")
   }
 }
 ```
 
     ## 
     ## --- Accesorios ---
-    ## 1 ) USA - América/Estados Unidos : 37118001 
-    ## 2 ) CHN - Asia/China : 29252250 
-    ## 3 ) IND - Asia/India : 21400754 
+    ## 1 ) Asia : 75209022 
+    ## 2 ) América : 64342816 
+    ## 3 ) Europa : 29955005 
+    ## 4 ) África : 14733908 
+    ## 5 ) Oceanía : 827601.5 
     ## 
     ## --- Aplicaciones ---
-    ## 1 ) USA - América/Estados Unidos : 63107155 
-    ## 2 ) CHN - Asia/China : 48434105 
-    ## 3 ) IND - Asia/India : 36940139 
+    ## 1 ) Asia : 126461921 
+    ## 2 ) América : 108310742 
+    ## 3 ) Europa : 49530124 
+    ## 4 ) África : 24481540 
+    ## 5 ) Oceanía : 1381237 
     ## 
     ## --- Celulares ---
-    ## 1 ) USA - América/Estados Unidos : 152849891 
-    ## 2 ) CHN - Asia/China : 113899301 
-    ## 3 ) IND - Asia/India : 91957996 
+    ## 1 ) Asia : 310880163 
+    ## 2 ) América : 273259512 
+    ## 3 ) Europa : 126381645 
+    ## 4 ) África : 63144086 
+    ## 5 ) Oceanía : 3572450 
     ## 
     ## --- Musica ---
-    ## 1 ) USA - América/Estados Unidos : 75403625 
-    ## 2 ) CHN - Asia/China : 60165920 
-    ## 3 ) IND - Asia/India : 43029723 
+    ## 1 ) Asia : 153196364 
+    ## 2 ) América : 129751615 
+    ## 3 ) Europa : 60631395 
+    ## 4 ) África : 28998631 
+    ## 5 ) Oceanía : 1737569 
     ## 
     ## --- PC ---
-    ## 1 ) USA - América/Estados Unidos : 263216839 
-    ## 2 ) CHN - Asia/China : 205737905 
-    ## 3 ) IND - Asia/India : 177693604 
+    ## 1 ) Asia : 551199239 
+    ## 2 ) América : 451559612 
+    ## 3 ) Europa : 209175877 
+    ## 4 ) África : 99162358 
+    ## 5 ) Oceanía : 5873183 
     ## 
     ## --- Tablets ---
-    ## 1 ) USA - América/Estados Unidos : 55968748 
-    ## 2 ) CHN - Asia/China : 42626583 
-    ## 3 ) IND - Asia/India : 30371168 
+    ## 1 ) Asia : 107934565 
+    ## 2 ) América : 94440479 
+    ## 3 ) Europa : 42699247 
+    ## 4 ) África : 20988490 
+    ## 5 ) Oceanía : 1184668 
     ## 
     ## --- TV ---
-    ## 1 ) USA - América/Estados Unidos : 27240617 
-    ## 2 ) CHN - Asia/China : 20060819 
-    ## 3 ) IND - Asia/India : 15206218
+    ## 1 ) Asia : 52889628 
+    ## 2 ) América : 46437947 
+    ## 3 ) Europa : 21817780 
+    ## 4 ) África : 10680489 
+    ## 5 ) Oceanía : 603298.5
 
 ## 6. Tabla Resumen
 
@@ -1239,16 +1179,28 @@ cat("- Tipos de producto:", length(unique(datos$Tipo_Producto)), "\n")
     ## - Tipos de producto: 7
 
 ``` r
-cat("- Periodos:", length(unique(datos$Periodo)), "\n")
+cat("- Periodos (Trimestre-Año):", length(unique(datos$Periodo)), "\n")
 ```
 
-    ## - Periodos: 12
+    ## - Periodos (Trimestre-Año): 12
 
 ``` r
-cat("- Regiones:", length(unique(datos$Region)), "\n")
+cat("- Gestiones (Años):", length(unique(datos$Anio)), "\n")
 ```
 
-    ## - Regiones: 56
+    ## - Gestiones (Años): 3
+
+``` r
+cat("- Continentes:", length(unique(datos$Continente)), "\n")
+```
+
+    ## - Continentes: 5
+
+``` r
+cat("- Países:", length(unique(datos$Pais)), "\n")
+```
+
+    ## - Países: 56
 
 ``` r
 cat("- Categorías de producto:", length(unique(datos$Categoria.Producto)), "\n")
@@ -1370,23 +1322,22 @@ cat("\n")
 ```
 
 ``` r
-cat("TOP 5 REGIONES POR INGRESO TOTAL\n")
+cat("INGRESOS TOTALES POR CONTINENTE\n")
 ```
 
-    ## TOP 5 REGIONES POR INGRESO TOTAL
+    ## INGRESOS TOTALES POR CONTINENTE
 
 ``` r
-top5_region <- head(ingresos_region, 5)
-for (i in 1:nrow(top5_region)) {
-  cat(i, ")", top5_region$Region[i], ":", round(top5_region$Ingreso_Total[i], 2), "\n")
+for (i in 1:nrow(ingresos_continente)) {
+  cat(i, ")", ingresos_continente$Continente[i], ":", round(ingresos_continente$Ingreso_Total[i], 2), "\n")
 }
 ```
 
-    ## 1 ) USA - América/Estados Unidos : 674904877 
-    ## 2 ) CHN - Asia/China : 520176883 
-    ## 3 ) IND - Asia/India : 416599602 
-    ## 4 ) DEU - Europa/Alemania : 325161122 
-    ## 5 ) CAN - América/Canadá : 234045728
+    ## 1 ) Asia : 1377770900 
+    ## 2 ) América : 1168102723 
+    ## 3 ) Europa : 540191074 
+    ## 4 ) África : 262189503 
+    ## 5 ) Oceanía : 15180007
 
 ``` r
 cat("\n")

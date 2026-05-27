@@ -88,31 +88,30 @@ print(prop.table(tipo_table) * 100)
 cat("\nTotal de tipos de producto:", length(tipo_table), "\n")
 ```
 
-#### Periodo
+#### Gestión / Año
 
 ```{r cat-periodo}
-cat("=== Distribución de Periodo ===\n")
-periodo_table <- table(datos$Periodo)
-print(periodo_table)
+cat("=== Distribución de Gestión / Año ===\n")
+anio_table <- table(datos$Anio)
+print(anio_table)
 
 cat("\nProporciones:\n")
-print(prop.table(periodo_table) * 100)
+print(prop.table(anio_table) * 100)
 
-cat("\nTotal de periodos:", length(periodo_table), "\n")
+cat("\nTotal de gestiones:", length(anio_table), "\n")
 ```
 
-#### Región
+#### Continente
 
-```{r cat-region}
-cat("=== Distribución de Región ===\n")
-region_table <- table(datos$Region)
-print(region_table[order(region_table, decreasing = TRUE)])
+```{r cat-continente}
+cat("=== Distribución de Continente ===\n")
+continente_table <- table(datos$Continente)
+print(continente_table[order(continente_table, decreasing = TRUE)])
 
-cat("\nTop 10 regiones con más registros:\n")
-sorted_region <- sort(region_table, decreasing = TRUE)
-print(head(sorted_region, 10))
+cat("\nProporciones por Continente:\n")
+print(prop.table(continente_table) * 100)
 
-cat("\nTotal de regiones:", length(region_table), "\n")
+cat("\nTotal de continentes:", length(continente_table), "\n")
 ```
 
 #### Categoría de Producto
@@ -236,6 +235,16 @@ cat("\nMargen bruto promedio (Ingresos - Gastos):", mean(datos$Ingresos - datos$
 cat("Rentabilidad promedio (Gastos/Ingresos):", mean(datos$Gastos / datos$Ingresos) * 100, "%\n")
 ```
 
+#### Interpretación del Negocio:
+Una correlación casi perfecta (0.993) representa una **asociación lineal positiva muy fuerte**. Desde el punto de vista del negocio, esto implica:
+
+1. **Dependencia Operativa Estrecha (Estructura de Costes Variables)**:
+   Los gastos se incrementan casi de forma idéntica al aumento de los ingresos. Esto sugiere que el modelo de negocio tiene una estructura de costes predominantemente variable (por ejemplo, costes de adquisición de productos, logística, etc.). A mayor volumen de ventas, se incurre de inmediato en mayores gastos proporcionales para dar soporte a esa demanda.
+2. **Margen de Contribución Estable**:
+   Dado que la relación es estrecha y lineal, el margen bruto (diferencia entre Ingresos y Gastos) mantiene un comportamiento predecible, con una rentabilidad promedio constante en torno al 76.7% en gastos respecto a ingresos (23.3% de margen operativo).
+3. **Falta de Economías de Escala**:
+   Una correlación tan cercana a 1.0 revela que el coste unitario no disminuye al aumentar el volumen. En un negocio altamente escalable (como software puro), los ingresos crecerían exponencialmente mientras los costes se estabilizan. Dado que una gran fracción del catálogo son *Dispositivos* físicos, esto explica la fuerte linealidad en los costos.
+
 ### 4.2 Ingresos por Tipo de Producto
 
 ```{r biv-ingresos-tipo}
@@ -285,48 +294,41 @@ rentabilidad <- rentabilidad[order(rentabilidad$Margen_Promedio, decreasing = TR
 print(rentabilidad)
 ```
 
-### 4.5 Ingresos por Periodo (tendencia temporal)
+### 4.5 Ingresos por Gestión (Año) y Trimestre
 
-```{r biv-ingresos-periodo}
-cat("=== Ingresos totales por Periodo ===\n")
-ingresos_periodo <- aggregate(Ingresos ~ Periodo, data = datos, FUN = sum)
-colnames(ingresos_periodo)[2] <- "Ingreso_Total"
-
-# Orden cronológico (Q1 a Q4 dentro de cada año)
-period_order <- c("Q1 2025", "Q2 2025", "Q3 2025", "Q4 2025",
-                  "Q1 2026", "Q2 2026", "Q3 2026", "Q4 2026",
-                  "Q1 2027", "Q2 2027", "Q3 2027", "Q4 2027")
-ingresos_periodo$Periodo <- factor(ingresos_periodo$Periodo, levels = period_order, ordered = TRUE)
-ingresos_periodo <- ingresos_periodo[order(ingresos_periodo$Periodo), ]
-print(ingresos_periodo)
-
-cat("\n=== Ingresos totales por Año ===\n")
-datos$Anio <- sub(".*(\\d{4})", "\\1", datos$Periodo)
+```{r biv-ingresos-anio}
+cat("=== Ingresos totales por Gestión / Año ===\n")
 ingresos_anio <- aggregate(Ingresos ~ Anio, data = datos, FUN = sum)
 colnames(ingresos_anio)[2] <- "Ingreso_Total"
+ingresos_anio <- ingresos_anio[order(ingresos_anio$Anio), ]
 print(ingresos_anio)
 
-cat("\n=== Ingresos totales por Trimestre (todos los años combinados) ===\n")
-datos$Trimestre <- sub("(Q[1-4]).*", "\\1", datos$Periodo)
+cat("\n=== Ingresos totales por Trimestre ===\n")
 ingresos_trimestre <- aggregate(Ingresos ~ Trimestre, data = datos, FUN = sum)
 colnames(ingresos_trimestre)[2] <- "Ingreso_Total"
+ingresos_trimestre <- ingresos_trimestre[order(ingresos_trimestre$Trimestre), ]
 print(ingresos_trimestre)
+
+cat("\n=== Tendencia Temporal Detallada (Trimestre y Año) ===\n")
+ingresos_detallado <- aggregate(Ingresos ~ Anio + Trimestre, data = datos, FUN = sum)
+ingresos_detallado <- ingresos_detallado[order(ingresos_detallado$Anio, ingresos_detallado$Trimestre), ]
+print(ingresos_detallado)
 ```
 
-### 4.6 Región con mayores ingresos
+### 4.6 Continente con mayores ingresos
 
-```{r biv-ingresos-region}
-cat("=== Top 10 regiones con mayores ingresos totales ===\n")
-ingresos_region <- aggregate(Ingresos ~ Region, data = datos, FUN = sum)
-colnames(ingresos_region)[2] <- "Ingreso_Total"
-ingresos_region <- ingresos_region[order(ingresos_region$Ingreso_Total, decreasing = TRUE), ]
-print(head(ingresos_region, 10))
+```{r biv-ingresos-continente}
+cat("=== Ingresos totales por Continente ===\n")
+ingresos_continente <- aggregate(Ingresos ~ Continente, data = datos, FUN = sum)
+colnames(ingresos_continente)[2] <- "Ingreso_Total"
+ingresos_continente <- ingresos_continente[order(ingresos_continente$Ingreso_Total, decreasing = TRUE), ]
+print(ingresos_continente)
 
-cat("\n=== Top 10 regiones con mayor ingreso promedio ===\n")
-ingresos_region_prom <- aggregate(Ingresos ~ Region, data = datos, FUN = mean)
-colnames(ingresos_region_prom)[2] <- "Ingreso_Promedio"
-ingresos_region_prom <- ingresos_region_prom[order(ingresos_region_prom$Ingreso_Promedio, decreasing = TRUE), ]
-print(head(ingresos_region_prom, 10))
+cat("\n=== Ingreso promedio por Continente ===\n")
+ingresos_continente_prom <- aggregate(Ingresos ~ Continente, data = datos, FUN = mean)
+colnames(ingresos_continente_prom)[2] <- "Ingreso_Promedio"
+ingresos_continente_prom <- ingresos_continente_prom[order(ingresos_continente_prom$Ingreso_Promedio, decreasing = TRUE), ]
+print(ingresos_continente_prom)
 ```
 
 ### 4.7 Ingresos por Categoría de Producto
@@ -360,37 +362,34 @@ seg_1 <- seg_1[order(seg_1$Ingreso_Promedio, decreasing = TRUE), ]
 print(seg_1)
 ```
 
-### 5.2 Ingresos por Tipo de Producto y Periodo (top por tipo)
+### 5.2 Ingresos por Tipo de Producto y Gestión / Año
 
 ```{r seg-tipo-periodo}
-cat("=== Ingreso total por Tipo_Producto y Periodo ===\n")
-seg_2 <- aggregate(Ingresos ~ Tipo_Producto + Periodo, data = datos, FUN = sum)
-seg_2$Periodo <- factor(seg_2$Periodo, levels = period_order, ordered = TRUE)
-seg_2 <- seg_2[order(seg_2$Periodo, seg_2$Tipo_Producto), ]
-print(head(seg_2, 30))
-cat("...\n")
+cat("=== Ingreso total por Tipo_Producto y Gestión / Año ===\n")
+seg_2 <- aggregate(Ingresos ~ Tipo_Producto + Anio, data = datos, FUN = sum)
+seg_2 <- seg_2[order(seg_2$Anio, seg_2$Tipo_Producto), ]
+print(seg_2)
 
-# Mejor periodo para cada tipo de producto
-cat("\n=== Mejor periodo (mayor ingreso) por Tipo_Producto ===\n")
+# Mejor gestión para cada tipo de producto
+cat("\n=== Mejor Gestión / Año (mayor ingreso) por Tipo_Producto ===\n")
 for (tipo in unique(datos$Tipo_Producto)) {
   sub <- subset(seg_2, Tipo_Producto == tipo)
   mejor <- sub[which.max(sub$Ingresos), ]
-  cat(tipo, "→", as.character(mejor$Periodo), "con", round(mejor$Ingresos, 2), "\n")
+  cat(tipo, "→ Año/Gestión:", as.character(mejor$Anio), "con", round(mejor$Ingresos, 2), "\n")
 }
 ```
 
-### 5.3 Top regiones por Tipo de Producto
+### 5.3 Distribución de Ingresos por Tipo de Producto y Continente
 
-```{r seg-tipo-region}
-cat("=== Top 3 regiones por Tipo_Producto (por ingreso total) ===\n")
+```{r seg-tipo-continente}
+cat("=== Distribución de Ingreso Total por Tipo_Producto y Continente ===\n")
 for (tipo in unique(datos$Tipo_Producto)) {
   sub <- subset(datos, Tipo_Producto == tipo)
-  region_agg <- aggregate(Ingresos ~ Region, data = sub, FUN = sum)
-  region_agg <- region_agg[order(region_agg$Ingresos, decreasing = TRUE), ]
-  top3 <- head(region_agg, 3)
+  continente_agg <- aggregate(Ingresos ~ Continente, data = sub, FUN = sum)
+  continente_agg <- continente_agg[order(continente_agg$Ingresos, decreasing = TRUE), ]
   cat("\n---", tipo, "---\n")
-  for (i in 1:nrow(top3)) {
-    cat(i, ")", top3$Region[i], ":", round(top3$Ingresos[i], 2), "\n")
+  for (i in 1:nrow(continente_agg)) {
+    cat(i, ")", continente_agg$Continente[i], ":", round(continente_agg$Ingresos[i], 2), "\n")
   }
 }
 ```
@@ -404,8 +403,10 @@ cat("DATOS GENERALES\n")
 cat("- Total de registros:", nrow(datos), "\n")
 cat("- Total de columnas:", ncol(datos), "\n")
 cat("- Tipos de producto:", length(unique(datos$Tipo_Producto)), "\n")
-cat("- Periodos:", length(unique(datos$Periodo)), "\n")
-cat("- Regiones:", length(unique(datos$Region)), "\n")
+cat("- Periodos (Trimestre-Año):", length(unique(datos$Periodo)), "\n")
+cat("- Gestiones (Años):", length(unique(datos$Anio)), "\n")
+cat("- Continentes:", length(unique(datos$Continente)), "\n")
+cat("- Países:", length(unique(datos$Pais)), "\n")
 cat("- Categorías de producto:", length(unique(datos$Categoria.Producto)), "\n")
 cat("- Valores faltantes:", total_na, "\n\n")
 
@@ -433,10 +434,9 @@ for (i in 1:nrow(top5_tipo)) {
 }
 cat("\n")
 
-cat("TOP 5 REGIONES POR INGRESO TOTAL\n")
-top5_region <- head(ingresos_region, 5)
-for (i in 1:nrow(top5_region)) {
-  cat(i, ")", top5_region$Region[i], ":", round(top5_region$Ingreso_Total[i], 2), "\n")
+cat("INGRESOS TOTALES POR CONTINENTE\n")
+for (i in 1:nrow(ingresos_continente)) {
+  cat(i, ")", ingresos_continente$Continente[i], ":", round(ingresos_continente$Ingreso_Total[i], 2), "\n")
 }
 cat("\n")
 
